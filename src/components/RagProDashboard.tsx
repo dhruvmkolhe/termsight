@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  AlertTriangle,
   ArrowRight,
   BookOpen,
   Check,
@@ -16,9 +17,11 @@ import {
   ShieldAlert,
   Sliders,
   UploadCloud,
+  X,
   Zap,
 } from 'lucide-react';
 import { QUICK_ACTION_QUERIES, RAG_PRESET_CONTRACTS } from '../constants/ragContracts';
+import { useLanguage } from '../context/LanguageContext';
 import { buildSentenceWindowIndex, executeRagQuery } from '../utils/ragEngine';
 import { SentenceWindowCard } from './SentenceWindowCard';
 import type { Clause } from '../types/contract';
@@ -30,15 +33,23 @@ interface Props {
 }
 
 export function RagProDashboard({ initialText, onOpenNegotiate }: Props) {
+  const { language } = useLanguage();
+  const hasInitialText = Boolean(initialText && initialText.trim().length >= 50);
+
   // Document state
-  const [selectedPresetId, setSelectedPresetId] = useState<string>(RAG_PRESET_CONTRACTS[0].id);
+  const [selectedPresetId, setSelectedPresetId] = useState<string>(
+    hasInitialText ? 'custom' : RAG_PRESET_CONTRACTS[0].id
+  );
   const [rawContractText, setRawContractText] = useState<string>(
-    initialText || RAG_PRESET_CONTRACTS[0].text
+    hasInitialText ? initialText!.trim() : RAG_PRESET_CONTRACTS[0].text
   );
   const [documentTitle, setDocumentTitle] = useState<string>(
-    RAG_PRESET_CONTRACTS[0].name
+    hasInitialText ? 'Imported Contract (Audit)' : RAG_PRESET_CONTRACTS[0].name
   );
   const [windowRadius, setWindowRadius] = useState<number>(2);
+  const [documentError, setDocumentError] = useState<string>('');
+  const [showPasteBox, setShowPasteBox] = useState<boolean>(false);
+  const [pasteDraft, setPasteDraft] = useState<string>('');
 
   // RAG Index state
   const [ragIndex, setRagIndex] = useState<RagIndex | null>(null);
@@ -49,6 +60,7 @@ export function RagProDashboard({ initialText, onOpenNegotiate }: Props) {
   const [activeQuery, setActiveQuery] = useState<string>('');
   const [queryResult, setQueryResult] = useState<RagQueryResult | null>(null);
   const [isQuerying, setIsQuerying] = useState<boolean>(false);
+  const [queryError, setQueryError] = useState<string>('');
   const [useServerAi, setUseServerAi] = useState<boolean>(true);
   const [categoryFilter, setCategoryFilter] = useState<'all' | 'high_risk' | 'commercial' | 'disputes' | 'compliance'>('all');
   const [copiedBrief, setCopiedBrief] = useState<boolean>(false);
@@ -59,6 +71,7 @@ export function RagProDashboard({ initialText, onOpenNegotiate }: Props) {
 
   const resultsRef = useRef<HTMLDivElement>(null);
   const docViewerRef = useRef<HTMLDivElement>(null);
+  const highlightMarkRef = useRef<HTMLElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Build / Rebuild index asynchronously when text or windowRadius changes
@@ -72,12 +85,32 @@ export function RagProDashboard({ initialText, onOpenNegotiate }: Props) {
         const idx = buildSentenceWindowIndex(rawContractText, windowRadius, documentTitle);
         setRagIndex(idx);
         setIndexTimeMs(Math.round(performance.now() - start));
+
+        // Keep active query's displayed sentence windows synchronized when windowRadius changes
+        setQueryResult((prev) => {
+          if (!prev || prev.retrievedWindows.length === 0) return prev;
+          const windowById = new Map(idx.windows.map((w) => [w.id, w]));
+          const updatedWindows = prev.retrievedWindows.map((rw) => {
+            const refreshed = windowById.get(rw.id);
+            return refreshed ? { ...rw, ...refreshed } : rw;
+          });
+          return { ...prev, retrievedWindows: updatedWindows };
+        });
       } catch (err) {
         console.error('Indexing failed:', err);
       }
     }, 0);
     return () => clearTimeout(timer);
   }, [rawContractText, windowRadius, documentTitle]);
+
+  // Scroll highlighted clause inside the Full Contract Inspector into view
+  useEffect(() => {
+    if (!showFullDocViewer || !highlightRange) return;
+    const timer = setTimeout(() => {
+      highlightMarkRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 120);
+    return () => clearTimeout(timer);
+  }, [showFullDocViewer, highlightRange]);
 
   // Load a preset contract
   const handleSelectPreset = (preset: RagPresetContract) => {
@@ -87,22 +120,68 @@ export function RagProDashboard({ initialText, onOpenNegotiate }: Props) {
     setQueryResult(null);
     setActiveQuery('');
     setHighlightRange(null);
+    setDocumentError('');
+    setQueryError('');
+    setShowPasteBox(false);
   };
 
-  // Handle custom file upload
+  // Handle custom file upload (supports text & binary PDF/DOCX extraction)
   const handleFileUpload = async (file: File) => {
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const content = String(e.target?.result || '');
-      if (content.length > 50) {
-        setSelectedPresetId('custom');
-        setDocumentTitle(file.name);
-        setRawContractText(content);
-        setQueryResult(null);
-        setActiveQuery('');
+    setDocumentError('');
+    const ext = file.name.split('.').pop()?.toLowerCase() || '';
+
+    if (!['txt', 'md', 'rtf', 'html', 'pdf', 'docx', 'json'].includes(ext)) {
+      setDocumentError('Unsupported file type. Please upload a .txt, .md, .pdf, .docx, .html, or .json file.');
+      return;
+    }
+
+    const applyLoadedContent = (content: string) => {
+      const trimmed = content.trim();
+      if (trimmed.length < 50) {
+        setDocumentError(`Could not extract enough readable text from ${file.name} (minimum 50 characters).`);
+        return;
       }
+      setSelectedPresetId('custom');
+      setDocumentTitle(file.name);
+      setRawContractText(trimmed.slice(0, 120000));
+      setQueryResult(null);
+      setActiveQuery('');
+      setHighlightRange(null);
+      setQueryError('');
+      setShowPasteBox(false);
     };
-    reader.readAsText(file);
+
+    try {
+      if (ext === 'pdf' || ext === 'docx') {
+        const buffer = await file.arrayBuffer();
+        const rawText = new TextDecoder('utf-8').decode(buffer);
+        const clean = rawText.replace(/[^\x20-\x7E\n\r\t]/g, ' ').replace(/\s{2,}/g, ' ').trim();
+        applyLoadedContent(clean);
+      } else {
+        const content = await file.text();
+        applyLoadedContent(content);
+      }
+    } catch {
+      setDocumentError(`Failed to read ${file.name}. Try pasting the contract text directly.`);
+    }
+  };
+
+  // Apply pasted custom contract text
+  const handleApplyPastedText = () => {
+    const trimmed = pasteDraft.trim();
+    if (trimmed.length < 50) {
+      setDocumentError('Please paste at least 50 characters of contract text to index.');
+      return;
+    }
+    setDocumentError('');
+    setSelectedPresetId('custom');
+    setDocumentTitle('Custom Pasted Contract');
+    setRawContractText(trimmed.slice(0, 120000));
+    setQueryResult(null);
+    setActiveQuery('');
+    setHighlightRange(null);
+    setQueryError('');
+    setShowPasteBox(false);
   };
 
   // Run RAG Query
@@ -110,23 +189,27 @@ export function RagProDashboard({ initialText, onOpenNegotiate }: Props) {
     if (!queryText.trim() || !ragIndex) return;
 
     setIsQuerying(true);
+    setQueryError('');
     setActiveQuery(queryText);
 
     try {
-      const res = await executeRagQuery(queryText, ragIndex, useServerAi);
+      const res = await executeRagQuery(queryText, ragIndex, useServerAi, language);
       setQueryResult(res);
-      // Auto highlight top result in document viewer
+      // Auto highlight top result in document viewer (or clear if nothing matched)
       if (res.retrievedWindows[0]) {
         setHighlightRange({
           start: res.retrievedWindows[0].startChar,
           end: res.retrievedWindows[0].endChar,
         });
+      } else {
+        setHighlightRange(null);
       }
       setTimeout(() => {
         resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }, 100);
     } catch (err) {
       console.error('Query execution error:', err);
+      setQueryError('RAG query execution failed. Please try again.');
     } finally {
       setIsQuerying(false);
     }
@@ -254,16 +337,29 @@ ${queryResult.retrievedWindows
           <div className="flex items-center gap-2 font-display text-sm font-black uppercase tracking-wider text-white">
             <BookOpen size={16} className="text-[#38BDF8]" /> Select Massive Contract Preset:
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <input
               ref={fileInputRef}
               type="file"
-              accept=".txt,.md,.pdf,.docx,.json,.html"
+              accept=".txt,.md,.rtf,.pdf,.docx,.json,.html"
               className="hidden"
               onChange={(e) => {
-                if (e.target.files?.[0]) handleFileUpload(e.target.files[0]);
+                const file = e.target.files?.[0];
+                if (file) void handleFileUpload(file);
+                e.target.value = '';
               }}
             />
+            <button
+              type="button"
+              onClick={() => {
+                setPasteDraft(selectedPresetId === 'custom' ? rawContractText : '');
+                setShowPasteBox((prev) => !prev);
+                setDocumentError('');
+              }}
+              className="inline-flex items-center gap-1.5 border border-[#38BDF8]/40 bg-[#38BDF8]/10 px-3 py-1.5 text-xs font-black uppercase text-[#38BDF8] hover:bg-[#38BDF8]/20"
+            >
+              <FileText size={14} /> {showPasteBox ? 'Close Paste Box' : 'Paste Custom Text'}
+            </button>
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
@@ -273,6 +369,62 @@ ${queryResult.retrievedWindows
             </button>
           </div>
         </div>
+
+        {selectedPresetId === 'custom' && (
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border border-[#38BDF8]/40 bg-[#38BDF8]/10 px-3.5 py-2 font-mono text-xs text-[#38BDF8]">
+            <span>Active Custom Document: <strong>{documentTitle}</strong></span>
+            <button
+              type="button"
+              onClick={() => handleSelectPreset(RAG_PRESET_CONTRACTS[0])}
+              className="text-zinc-300 underline hover:text-white"
+            >
+              Reset to Default Preset
+            </button>
+          </div>
+        )}
+
+        {documentError && (
+          <div role="alert" className="mb-4 flex items-center justify-between gap-2 border border-[#FF3B3B]/50 bg-[#FF3B3B]/10 px-3.5 py-2.5 text-xs font-bold text-[#FF3B3B]">
+            <span className="flex items-center gap-2">
+              <AlertTriangle size={14} /> {documentError}
+            </span>
+            <button type="button" onClick={() => setDocumentError('')} className="text-zinc-400 hover:text-white">
+              <X size={14} />
+            </button>
+          </div>
+        )}
+
+        {showPasteBox && (
+          <div className="mb-4 border border-white/20 bg-black/70 p-4 space-y-3">
+            <label htmlFor="rag-custom-paste" className="block font-mono text-xs font-bold uppercase text-zinc-300">
+              Paste Custom Agreement or Legal Text to Index:
+            </label>
+            <textarea
+              id="rag-custom-paste"
+              value={pasteDraft}
+              onChange={(e) => setPasteDraft(e.target.value)}
+              rows={6}
+              placeholder="Paste any contract, Terms of Service, Privacy Policy, or lease agreement here (min 50 characters)..."
+              className="w-full border border-white/20 bg-[#0A0A0A] p-3 font-mono text-xs text-white placeholder-zinc-500 focus:border-[#38BDF8] focus:outline-none"
+            />
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setShowPasteBox(false)}
+                className="border border-white/20 px-3 py-1.5 font-mono text-xs text-zinc-300 hover:text-white"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleApplyPastedText}
+                className="border border-[#38BDF8] bg-[#38BDF8] px-4 py-1.5 font-display text-xs font-black uppercase text-black hover:bg-[#38BDF8]/90"
+              >
+                Index Pasted Contract
+              </button>
+            </div>
+          </div>
+        )}
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {RAG_PRESET_CONTRACTS.map((preset) => {
@@ -408,6 +560,7 @@ ${queryResult.retrievedWindows
                   <button
                     key={r}
                     type="button"
+                    aria-label={`Window radius ±${r} sentences`}
                     onClick={() => setWindowRadius(r)}
                     className={`h-5 w-5 font-mono text-[10px] font-bold ${
                       windowRadius === r
@@ -467,6 +620,12 @@ ${queryResult.retrievedWindows
 
       {/* Query Results & Sentence Windows Section */}
       <div ref={resultsRef}>
+        {queryError && (
+          <div role="alert" className="mb-4 flex items-center gap-2 border border-[#FF3B3B]/50 bg-[#FF3B3B]/10 p-4 text-xs font-bold text-[#FF3B3B]">
+            <AlertTriangle size={16} /> {queryError}
+          </div>
+        )}
+
         {isQuerying && (
           <div className="border border-white/20 bg-white/[0.02] p-12 text-center">
             <LoaderCircle className="mx-auto animate-spin text-[#38BDF8]" size={36} />
@@ -484,7 +643,7 @@ ${queryResult.retrievedWindows
             {/* Executive Synthesis Summary Card */}
             <div className="border-2 border-white/20 bg-black/80 p-6 sm:p-8">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-3">
                   <span
                     className={`border px-3 py-1 font-mono text-xs font-black uppercase tracking-wider ${
                       queryResult.riskVerdict === 'HIGH RISK'
@@ -498,6 +657,9 @@ ${queryResult.retrievedWindows
                   </span>
                   <span className="font-mono text-xs text-zinc-400">
                     Confidence: <strong className="text-[#38BDF8]">{queryResult.confidenceScore}%</strong>
+                  </span>
+                  <span className="border border-white/15 bg-white/5 px-2 py-0.5 font-mono text-[10px] uppercase text-zinc-300">
+                    {queryResult.synthesisMode === 'server-ai' ? 'Server AI' : 'Local Hybrid'}
                   </span>
                   <span className="hidden sm:inline font-mono text-xs text-zinc-500">
                     ⚡ {queryResult.executionTimeMs}ms
@@ -587,7 +749,12 @@ ${queryResult.retrievedWindows
                         onOpenNegotiate({
                           title,
                           plain_english: win.focalSentence,
-                          risk_level: queryResult.riskVerdict === 'HIGH RISK' ? 'red' : 'yellow',
+                          risk_level:
+                            queryResult.riskVerdict === 'HIGH RISK'
+                              ? 'red'
+                              : queryResult.riskVerdict === 'SAFE'
+                              ? 'green'
+                              : 'yellow',
                           risk_label: title,
                           what_to_do: queryResult.actionableAdvice || 'Negotiate this provision',
                           quote,
@@ -622,7 +789,10 @@ ${queryResult.retrievedWindows
             {highlightRange ? (
               <>
                 <span>{rawContractText.substring(0, highlightRange.start)}</span>
-                <mark className="bg-[#38BDF8]/30 font-bold text-white px-1 py-0.5 border border-[#38BDF8]">
+                <mark
+                  ref={highlightMarkRef}
+                  className="bg-[#38BDF8]/30 font-bold text-white px-1 py-0.5 border border-[#38BDF8]"
+                >
                   {rawContractText.substring(highlightRange.start, highlightRange.end)}
                 </mark>
                 <span>{rawContractText.substring(highlightRange.end)}</span>

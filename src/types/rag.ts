@@ -54,6 +54,7 @@ export interface RagQueryResult {
   actionableAdvice: string;
   primaryDomain: LegalDomain;
   executionTimeMs: number;
+  synthesisMode?: 'server-ai' | 'local-hybrid';
 }
 
 export interface RagPresetContract {

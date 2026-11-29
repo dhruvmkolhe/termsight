@@ -29,4 +29,23 @@ describe('fallbackAnalyzer', () => {
     expect(analysis).toHaveProperty('green_count');
     expect(Array.isArray(analysis.clauses)).toBe(true);
   });
+
+  it('pairs markdown headings with their body paragraphs and grounds liability caps factually', () => {
+    const text = `# Sample Agreement
+
+**1. Limitation of Liability**
+
+The company's maximum aggregate liability for any claim shall not exceed the total amount paid by the user during the preceding 30 days.
+
+**2. Indemnification**
+
+Users agree to indemnify, defend, and hold harmless Company against all claims caused by platform errors or inaccuracies.`;
+
+    const clauses = makeFallbackClauses(text);
+    expect(clauses).toHaveLength(2);
+    expect(clauses[0].risk_label).not.toContain('$100');
+    expect(clauses[0].plain_english).toContain('30 days');
+    expect(clauses[1].risk_level).toBe('red');
+    expect(clauses[1].plain_english.toLowerCase()).toContain('platform errors');
+  });
 });

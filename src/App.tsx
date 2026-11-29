@@ -383,6 +383,8 @@ export function App() {
 
       const dataA = (resA.ok && resA.data) ? resA.data : runClientSideAnalysis(docAToSend);
       const dataB = (resB.ok && resB.data) ? resB.data : runClientSideAnalysis(docBToSend);
+      dataA.source_text = docAToSend;
+      dataB.source_text = docBToSend;
       setDiffAnalysisA(dataA);
       setDiffAnalysisB(dataB);
     } catch (err: unknown) {

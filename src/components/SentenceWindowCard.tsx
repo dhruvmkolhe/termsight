@@ -40,6 +40,8 @@ export function SentenceWindowCard({
     privacy_data: { label: 'Data Privacy & GDPR', color: 'bg-blue-500/15 text-blue-400', border: 'border-blue-500/40' },
     restrictive_covenants: { label: 'Restrictive Covenants', color: 'bg-yellow-500/15 text-yellow-400', border: 'border-yellow-500/40' },
     unilateral_changes: { label: 'Unilateral Modifications', color: 'bg-red-500/15 text-red-400', border: 'border-red-500/40' },
+    warranties: { label: 'Warranties & Disclaimers', color: 'bg-indigo-500/15 text-indigo-400', border: 'border-indigo-500/40' },
+    confidentiality: { label: 'Confidentiality & NDA', color: 'bg-teal-500/15 text-teal-400', border: 'border-teal-500/40' },
     general: { label: 'Contract Clause', color: 'bg-zinc-800 text-zinc-300', border: 'border-white/20' },
   };
 

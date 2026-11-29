@@ -27,14 +27,44 @@ test.describe('TermSight - Sentence-Window RAG Pro (V2)', () => {
     await expect(page.getByText(/Target Legal Sentence|Anchor|Focal Sentence|Context Expansion Window/i).first()).toBeVisible({ timeout: 15000 });
   });
 
-  test('should adjust context expansion window radius', async ({ page }) => {
+  test('should adjust context expansion window radius and update displayed windows', async ({ page }) => {
     await page.goto('/?mode=rag');
 
-    // Click on +/- 3 neighbor window radius button if present
+    // Run a quick action query first
+    const quickQueryBtn = page.getByRole('button', { name: /Who owns intellectual property\?/i }).first();
+    await expect(quickQueryBtn).toBeVisible({ timeout: 10000 });
+    await quickQueryBtn.click();
+
+    await expect(page.getByText(/Expanded Sentence Window \(5 sentences context\)/i).first()).toBeVisible({ timeout: 15000 });
+
+    // Switch to ±3 radius and verify the active retrieved window expands
     const radius3Btn = page.getByRole('button', { name: /±3/i });
-    if (await radius3Btn.isVisible({ timeout: 5000 }).catch(() => false)) {
-      await radius3Btn.click();
-      await expect(page.getByText('Focal Sentences').first()).toBeVisible();
-    }
+    await expect(radius3Btn).toBeVisible();
+    await radius3Btn.click();
+    await expect(page.getByText(/Expanded Sentence Window \(7 sentences context\)/i).first()).toBeVisible({ timeout: 5000 });
+  });
+
+  test('should highlight exact matched sentence when jumping to document and support pasting custom text', async ({ page }) => {
+    await page.goto('/?mode=rag');
+
+    await page.getByRole('button', { name: /Paste Custom Text/i }).click();
+    const textarea = page.locator('#rag-custom-paste');
+    await textarea.fill(
+      'SECTION 1. DATA OWNERSHIP\nAll uploaded customer models remain strictly owned by Customer Inc. Provider shall never train AI models on customer data.\n\nSECTION 2. LIABILITY\nTotal aggregate liability shall not exceed $50,000.00.'
+    );
+    await page.getByRole('button', { name: /Index Pasted Contract/i }).click();
+
+    await expect(page.getByText(/Active Custom Document:/i)).toBeVisible();
+
+    const searchBox = page.getByPlaceholder(/Ask any question/i);
+    await searchBox.fill('Can they train AI on customer data?');
+    await page.getByRole('button', { name: /Run RAG Query/i }).click();
+
+    await expect(page.getByText(/Target Focal Sentence/i).first()).toBeVisible({ timeout: 15000 });
+    await page.getByRole('button', { name: /Jump to Document/i }).first().click();
+
+    const mark = page.locator('mark');
+    await expect(mark).toBeVisible();
+    await expect(mark).toContainText(/train AI models on customer data/i);
   });
 });
