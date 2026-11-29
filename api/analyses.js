@@ -1,3 +1,5 @@
+import { applyCors, validatePayloadSize, applyRateLimit, verifyTurnstileToken, getClientIp } from './_security.js';
+
 export const LANGUAGE_NAMES = {
   en: 'English',
   es: 'Spanish (Español)',
@@ -57,8 +59,6 @@ INSTRUCTIONS:
 
 CRITICAL: Return ONLY raw JSON array starting with '[' and ending with ']'. No markdown fences, no conversational preamble.`;
 }
-
-import { applyCors, validatePayloadSize, applyRateLimit, verifyTurnstileToken, getClientIp } from './_security.js';
 
 export const SYSTEM_PROMPT = getSystemPrompt('en');
 

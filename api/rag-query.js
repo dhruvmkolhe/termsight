@@ -1,3 +1,5 @@
+import { applyCors, validatePayloadSize, applyRateLimit } from './_security.js';
+
 export const RAG_SYSTEM_PROMPT = `You are a world-class Legal RAG (Retrieval-Augmented Generation) Expert and Contract Auditor.
 You are given a user query and a set of highly relevant, retrieved SENTENCE WINDOWS from a legal contract.
 Each window contains:
@@ -30,8 +32,6 @@ Return ONLY a valid raw JSON object (no markdown code fences, no extra text) wit
   "actionableAdvice": "string (practical advice for negotiation or protection)"
 }`;
 
-import { applyCors, validatePayloadSize, applyRateLimit } from './_security.js';
-
 function cleanAndParse(raw) {
   if (typeof raw !== 'string') throw new Error('Empty AI response');
   let cleaned = raw
@@ -49,6 +49,8 @@ function cleanAndParse(raw) {
   }
 
   throw new Error('Could not parse JSON response');
+}
+
 async function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
   const controller = new AbortController();
   const id = setTimeout(() => controller.abort(), timeoutMs);

@@ -23,7 +23,7 @@ export const translations: Record<LanguageCode, Record<string, string>> = {
     // Header & Brand
     navAudit: 'Audit',
     navDiff: 'Diff',
-    navRagPro: 'RAG PRO (V2)',
+    navRagPro: 'RAG ANALYZER',
     researchLed: 'Research-led contract clarity',
     freeNoLogin: '100% Free · No Login Required',
     
@@ -138,7 +138,7 @@ export const translations: Record<LanguageCode, Record<string, string>> = {
     // Header & Brand
     navAudit: 'Auditar',
     navDiff: 'Comparar',
-    navRagPro: 'RAG PRO (V2)',
+    navRagPro: 'RAG ANALYZER',
     researchLed: 'Claridad contractual guiada por investigación',
     freeNoLogin: '100% Gratis · Sin Registro',
     
@@ -253,7 +253,7 @@ export const translations: Record<LanguageCode, Record<string, string>> = {
     // Header & Brand
     navAudit: 'Auditer',
     navDiff: 'Comparer',
-    navRagPro: 'RAG PRO (V2)',
+    navRagPro: 'RAG ANALYZER',
     researchLed: 'Clarté contractuelle issue de la recherche',
     freeNoLogin: '100% Gratuit · Sans Inscription',
     
@@ -368,7 +368,7 @@ export const translations: Record<LanguageCode, Record<string, string>> = {
     // Header & Brand
     navAudit: 'Prüfen',
     navDiff: 'Vergleichen',
-    navRagPro: 'RAG PRO (V2)',
+    navRagPro: 'RAG ANALYZER',
     researchLed: 'Forschungsbasierte Vertragsklarheit',
     freeNoLogin: '100% Kostenlos · Kein Login erforderlich',
     
@@ -483,7 +483,7 @@ export const translations: Record<LanguageCode, Record<string, string>> = {
     // Header & Brand
     navAudit: 'ऑडिट',
     navDiff: 'तुलना (Diff)',
-    navRagPro: 'RAG PRO (V2)',
+    navRagPro: 'RAG ANALYZER',
     researchLed: 'अनुसंधान-आधारित अनुबंध स्पष्टता',
     freeNoLogin: '100% मुफ्त · लॉगिन आवश्यक नहीं',
     
@@ -598,7 +598,7 @@ export const translations: Record<LanguageCode, Record<string, string>> = {
     // Header & Brand
     navAudit: '監査',
     navDiff: '比較',
-    navRagPro: 'RAG PRO (V2)',
+    navRagPro: 'RAG ANALYZER',
     researchLed: '研究に基づく契約の透明性',
     freeNoLogin: '100% 無料 · ログイン不要',
     
@@ -713,7 +713,7 @@ export const translations: Record<LanguageCode, Record<string, string>> = {
     // Header & Brand
     navAudit: '审计',
     navDiff: '对比 (Diff)',
-    navRagPro: 'RAG 专业版 (V2)',
+    navRagPro: 'RAG ANALYZER',
     researchLed: '前沿研究驱动的合同清晰化',
     freeNoLogin: '100% 免费 · 无需登录',
     
@@ -828,7 +828,7 @@ export const translations: Record<LanguageCode, Record<string, string>> = {
     // Header & Brand
     navAudit: 'Auditar',
     navDiff: 'Comparar (Diff)',
-    navRagPro: 'RAG PRO (V2)',
+    navRagPro: 'RAG ANALYZER',
     researchLed: 'Clareza contratual guiada por pesquisa',
     freeNoLogin: '100% Gratuito · Sem Cadastro',
     

@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import { safeFetchJson } from '../fetchHelper';
 
 describe('safeFetchJson', () => {
@@ -15,7 +15,7 @@ describe('safeFetchJson', () => {
       statusText: 'OK',
       headers: new Headers({ 'content-type': 'application/json' }),
       json: async () => ({ success: true, message: 'analyzed' }),
-    } as any);
+    } as unknown as Response);
 
     const res = await safeFetchJson('/api/analyses');
     expect(res.ok).toBe(true);
@@ -29,7 +29,7 @@ describe('safeFetchJson', () => {
       statusText: 'Gateway Timeout',
       headers: new Headers({ 'content-type': 'text/html' }),
       text: async () => '<html><body>Gateway Timeout</body></html>',
-    } as any);
+    } as unknown as Response);
 
     const res = await safeFetchJson('/api/analyses');
     expect(res.ok).toBe(false);
@@ -47,7 +47,7 @@ describe('safeFetchJson', () => {
       json: async () => {
         throw new SyntaxError('Unexpected end of JSON input');
       },
-    } as any);
+    } as unknown as Response);
 
     const res = await safeFetchJson('/api/analyses');
     expect(res.ok).toBe(false);
@@ -62,7 +62,7 @@ describe('safeFetchJson', () => {
       statusText: 'Bad Request',
       headers: new Headers({ 'content-type': 'application/json' }),
       json: async () => ({ error: 'Paste at least 120 characters.' }),
-    } as any);
+    } as unknown as Response);
 
     const res = await safeFetchJson('/api/analyses');
     expect(res.ok).toBe(false);

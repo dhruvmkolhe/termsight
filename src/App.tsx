@@ -48,11 +48,22 @@ const LegalPageView = lazy(() =>
   import('./components/LegalPageView').then((m) => ({ default: m.LegalPageView }))
 );
 
+function getAppPath(subPath: string = '') {
+  const base = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '');
+  const cleanSubPath = subPath ? (subPath.startsWith('/') ? subPath : `/${subPath}`) : '';
+  const result = `${base}${cleanSubPath}`;
+  return result || '/';
+}
+
 function parseRoute() {
   if (typeof window === 'undefined') {
     return { mode: 'single' as const, legal: null as 'privacy' | 'terms' | null, notFound: false };
   }
-  const path = window.location.pathname.toLowerCase().replace(/\/+$/, '');
+  const rawPath = window.location.pathname.toLowerCase().replace(/\/+$/, '');
+  const basePath = (import.meta.env.BASE_URL || '/').toLowerCase().replace(/\/+$/, '');
+  const path = basePath && rawPath.startsWith(basePath)
+    ? rawPath.slice(basePath.length) || '/'
+    : rawPath;
   const searchParams = new URLSearchParams(window.location.search);
   const modeParam = searchParams.get('mode');
 
@@ -227,35 +238,36 @@ export function App() {
 
   // Dynamic Title, Meta Description & Canonical URL update (Items 10, 11 & 12)
   useEffect(() => {
+    const currentOrigin = typeof window !== 'undefined' ? window.location.origin : 'https://termsight.app';
     let pageTitle = 'TermSight — AI Contract & Terms of Service Auditor';
     let metaDesc = 'TermSight is an AI contract and terms of service auditor. Instantly analyze agreements, detect predatory clauses, compute fairness scores, and draft notices.';
-    let canonicalUrl = 'https://termsight.app/';
+    let canonicalUrl = `${currentOrigin}${getAppPath('/')}`;
 
     if (isNotFound) {
       pageTitle = '404 — Page Not Found | TermSight';
       metaDesc = 'This clause could not be found or has moved. The fine print does not mention this path.';
-      canonicalUrl = 'https://termsight.app/404';
+      canonicalUrl = `${currentOrigin}${getAppPath('/404')}`;
     } else if (isLegalView === 'privacy') {
       pageTitle = 'Privacy Policy — TermSight';
       metaDesc = 'Learn how TermSight protects your privacy with ephemeral contract processing, client-side PII masking, and zero data retention.';
-      canonicalUrl = 'https://termsight.app/privacy';
+      canonicalUrl = `${currentOrigin}${getAppPath('/privacy')}`;
     } else if (isLegalView === 'terms') {
       pageTitle = 'Terms of Use & Legal Disclaimer — TermSight';
       metaDesc = 'Terms of use, informational disclaimer, and limitation of liability for using TermSight automated legal auditing tools.';
-      canonicalUrl = 'https://termsight.app/terms';
+      canonicalUrl = `${currentOrigin}${getAppPath('/terms')}`;
     } else if (analysis) {
       const fairness = computeFairnessScore(analysis);
       pageTitle = `${analysis.title} (${fairness.score}/100) — TermSight Audit`;
       metaDesc = `Audit completed: ${fairness.label} (${fairness.score}/100 score). ${analysis.clauses.length} clauses analyzed.`;
-      canonicalUrl = 'https://termsight.app/';
+      canonicalUrl = `${currentOrigin}${getAppPath('/')}`;
     } else if (appMode === 'diff') {
       pageTitle = 'Compare Contract Versions (Diff) — TermSight';
       metaDesc = 'Detect added predatory clauses, sneaky amendments, and health score shifts between two versions of an agreement.';
-      canonicalUrl = 'https://termsight.app/?mode=diff';
+      canonicalUrl = `${currentOrigin}${getAppPath('/?mode=diff')}`;
     } else if (appMode === 'rag') {
       pageTitle = 'Legal Contract RAG Analyzer — TermSight';
       metaDesc = 'Sentence-window retrieval system indexing discrete legal sentences with expanding context windows for zero context loss.';
-      canonicalUrl = 'https://termsight.app/?mode=rag';
+      canonicalUrl = `${currentOrigin}${getAppPath('/?mode=rag')}`;
     }
 
     document.title = pageTitle;
@@ -409,7 +421,7 @@ export function App() {
                 setIsNotFound(false);
                 setIsLegalView(null);
                 setAppMode('single');
-                window.history.pushState({}, '', '/');
+                window.history.pushState({}, '', getAppPath('/'));
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
               className="font-display text-lg font-black tracking-[-0.04em]"
@@ -424,7 +436,7 @@ export function App() {
                   setIsNotFound(false);
                   setIsLegalView(null);
                   setAppMode('single');
-                  window.history.pushState({}, '', '/');
+                  window.history.pushState({}, '', getAppPath('/'));
                   trackCta('nav_switch_single');
                 }}
                 className={`whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-black uppercase tracking-wider transition ${
@@ -440,7 +452,7 @@ export function App() {
                   setIsNotFound(false);
                   setIsLegalView(null);
                   setAppMode('diff');
-                  window.history.pushState({}, '', '/?mode=diff');
+                  window.history.pushState({}, '', getAppPath('/?mode=diff'));
                   trackCta('nav_switch_diff');
                 }}
                 className={`whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-black uppercase tracking-wider transition ${
@@ -456,7 +468,7 @@ export function App() {
                   setIsNotFound(false);
                   setIsLegalView(null);
                   setAppMode('rag');
-                  window.history.pushState({}, '', '/?mode=rag');
+                  window.history.pushState({}, '', getAppPath('/?mode=rag'));
                   trackCta('nav_switch_rag');
                 }}
                 className={`whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-black uppercase tracking-wider transition ${
@@ -466,12 +478,7 @@ export function App() {
                 }`}
               >
                 <Cpu size={13} className="shrink-0" />
-                <span>{t('navRagPro', 'RAG PRO (V2)')}</span>
-                <span className={`rounded px-1 py-0.2 text-[9px] font-black tracking-normal uppercase ${
-                  appMode === 'rag' && !isNotFound && !isLegalView ? 'bg-black/30 text-black' : 'bg-[#38BDF8]/20 text-[#38BDF8]'
-                }`}>
-                  PRO
-                </span>
+                <span>{t('navRagPro', 'RAG ANALYZER')}</span>
               </button>
             </nav>
           </div>
@@ -500,7 +507,7 @@ export function App() {
                 setIsNotFound(false);
                 setIsLegalView(null);
                 setAppMode('single');
-                window.history.pushState({}, '', '/');
+                window.history.pushState({}, '', getAppPath('/'));
               }}
             />
           </Suspense>
@@ -510,13 +517,13 @@ export function App() {
               tab={isLegalView}
               onChangeTab={(tab) => {
                 setIsLegalView(tab);
-                window.history.pushState({}, '', `/${tab}`);
+                window.history.pushState({}, '', getAppPath(`/${tab}`));
               }}
               onReturnHome={() => {
                 setIsLegalView(null);
                 setIsNotFound(false);
                 setAppMode('single');
-                window.history.pushState({}, '', '/');
+                window.history.pushState({}, '', getAppPath('/'));
               }}
             />
           </Suspense>
@@ -923,12 +930,12 @@ export function App() {
           setIsNotFound(false);
           setIsLegalView(null);
           setAppMode(mode);
-          window.history.pushState({}, '', mode === 'single' ? '/' : `/?mode=${mode}`);
+          window.history.pushState({}, '', getAppPath(mode === 'single' ? '/' : `/?mode=${mode}`));
         }}
         onOpenLegal={(tab) => {
           setIsNotFound(false);
           setIsLegalView(tab);
-          window.history.pushState({}, '', `/${tab}`);
+          window.history.pushState({}, '', getAppPath(`/${tab}`));
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
       />
@@ -961,7 +968,7 @@ export function App() {
         onOpenPrivacy={() => {
           setIsNotFound(false);
           setIsLegalView('privacy');
-          window.history.pushState({}, '', '/privacy');
+          window.history.pushState({}, '', getAppPath('/privacy'));
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
       />

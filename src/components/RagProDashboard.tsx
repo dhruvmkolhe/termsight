@@ -205,7 +205,7 @@ ${queryResult.retrievedWindows
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
           <div>
             <div className="mb-3 inline-flex items-center gap-2 border border-[#38BDF8]/40 bg-[#38BDF8]/15 px-3 py-1 font-mono text-xs font-black uppercase tracking-wider text-[#38BDF8]">
-              <Cpu size={14} /> RAG PRO (V2) · Sentence Window Retrieval Architecture
+              <Cpu size={14} /> RAG ANALYZER · Sentence Window Retrieval Architecture
             </div>
             <h1 className="font-display text-3xl font-black tracking-tight text-white sm:text-5xl">
               Legal Contract <span className="text-[#38BDF8]">RAG Analyzer</span>

@@ -1,4 +1,4 @@
-import { defineConfig, loadEnv, type Plugin } from 'vite'
+import { defineConfig, loadEnv, type Plugin, type PluginOption } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { URL } from 'node:url'
@@ -90,7 +90,22 @@ export default defineConfig(async ({ mode }) => {
   const envAll = loadEnv(mode, process.cwd(), '');
   Object.assign(process.env, envAll);
 
-  const plugins = [react(), tailwindcss(), apiDevPlugin()];
+  const plugins: PluginOption[] = [
+    react(),
+    tailwindcss(),
+    apiDevPlugin(),
+    {
+      name: 'github-pages-spa',
+      closeBundle() {
+        const distDir = path.resolve(process.cwd(), 'dist');
+        const indexPath = path.join(distDir, 'index.html');
+        const notFoundPath = path.join(distDir, '404.html');
+        if (fs.existsSync(indexPath)) {
+          fs.copyFileSync(indexPath, notFoundPath);
+        }
+      },
+    },
+  ];
   try {
     // @ts-expect-error Optional dev plugin file
     const m = await import('./.vite-source-tags.js');
@@ -105,7 +120,11 @@ export default defineConfig(async ({ mode }) => {
     processEnvDefines[`process.env.${key}`] = JSON.stringify(value);
   }
 
+  const repoName = process.env.GITHUB_REPOSITORY ? `/${process.env.GITHUB_REPOSITORY.split('/')[1]}/` : '/termsight/';
+  const base = process.env.BASE_PATH || (process.env.GITHUB_ACTIONS ? repoName : '/');
+
   return {
+    base,
     plugins,
     envPrefix: ['VITE_', 'NEXT_PUBLIC_'],
     define: processEnvDefines,

@@ -3,7 +3,7 @@
  * Prevents "Unexpected end of JSON input" errors when server returns non-JSON or empty body.
  */
 
-export interface SafeFetchResult<T = any> {
+export interface SafeFetchResult<T = unknown> {
   ok: boolean;
   status: number;
   statusText: string;
@@ -11,7 +11,7 @@ export interface SafeFetchResult<T = any> {
   error?: string;
 }
 
-export async function safeFetchJson<T = any>(
+export async function safeFetchJson<T = unknown>(
   url: string,
   options?: RequestInit
 ): Promise<SafeFetchResult<T>> {
@@ -43,8 +43,8 @@ export async function safeFetchJson<T = any>(
 
     if (!response.ok) {
       const serverError =
-        data && typeof data === 'object' && 'error' in data && typeof (data as any).error === 'string'
-          ? (data as any).error
+        data && typeof data === 'object' && 'error' in data && typeof (data as Record<string, unknown>).error === 'string'
+          ? String((data as Record<string, unknown>).error)
           : null;
 
       const fallbackMsg = response.status === 504

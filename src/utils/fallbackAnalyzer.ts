@@ -11,7 +11,7 @@ export function makeFallbackClauses(text: string): Clause[] {
   const cleanedText = text.replace(/\[\s*(?:🔴|🟡|🟢)?\s*(?:RED|YELLOW|GREEN)\s*FLAG[^\]]*\]/gi, '');
 
   // Split text by numbered/named sections, e.g. "1. ACCEPTANCE", "SECTION 1", or double newlines
-  const sectionSplitRegex = /(?:^|\n+)(?=(?:\d+[\.\)]\s+[A-Z]|(?:SECTION|ARTICLE|CLAUSE)\s+[\dIVXLCDM]+|[A-Z\s]{4,}:))/g;
+  const sectionSplitRegex = /(?:^|\n+)(?=(?:\d+[.)]\s+[A-Z]|(?:SECTION|ARTICLE|CLAUSE)\s+[\dIVXLCDM]+|[A-Z\s]{4,}:))/g;
   let rawSections = cleanedText.split(sectionSplitRegex).map((s) => s.trim()).filter((s) => s.length > 20);
 
   if (rawSections.length < 3) {
@@ -207,13 +207,13 @@ export function makeFallbackClauses(text: string): Clause[] {
       /(?:terms of (?:service|use)|privacy policy|eula|user agreement|service agreement|contractor agreement|agreement \(amended\)|independent contractor)/i.test(
         section
       ) &&
-      !/^\s*\d+[\.\)]/m.test(section) &&
+      !/^\s*\d+[.)]/m.test(section) &&
       section.length < 180
     ) {
       continue;
     }
 
-    const headingMatch = section.match(/^(?:(?:\d+[\.\)]\s*|[A-Z\s]{3,}\n+))([^\n]+)/);
+    const headingMatch = section.match(/^(?:(?:\d+[.)]\s*|[A-Z\s]{3,}\n+))([^\n]+)/);
     const sectionTitle = headingMatch ? headingMatch[0].replace(/[\r\n]+/g, ' ').trim() : `Clause ${i + 1}`;
 
     const matchedRule = rules.find((rule) => rule.pattern.test(section));

@@ -28,7 +28,7 @@ export function Footer({ currentMode, onSelectMode, onOpenLegal }: Props) {
             </p>
             <div className="flex items-center gap-4 text-xs">
               <a
-                href="https://github.com"
+                href="https://github.com/dhruvmkolhe/termsight"
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => trackCta('github_repo')}
