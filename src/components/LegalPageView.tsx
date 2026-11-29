@@ -10,39 +10,39 @@ export function LegalPageView({ tab, onChangeTab, onReturnHome }: Props) {
   return (
     <div className="mx-auto max-w-[960px] px-4 py-8 sm:px-8 sm:py-16">
       {/* Navigation Breadcrumb & Return Action */}
-      <div className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-4">
+      <div className="mb-8 flex flex-col gap-3 border-b border-white/10 pb-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4">
         <button
           type="button"
           onClick={onReturnHome}
-          className="inline-flex items-center gap-2 border border-white/20 bg-white/5 px-3.5 py-1.5 font-display text-xs font-black uppercase tracking-wider text-zinc-300 transition hover:border-white hover:bg-white hover:text-black"
+          className="inline-flex min-h-10 w-full items-center justify-center gap-2 border border-white/20 bg-white/5 px-3.5 py-1.5 font-display text-xs font-black uppercase tracking-wider text-zinc-300 transition hover:border-white hover:bg-white hover:text-black sm:w-auto"
         >
           <ArrowLeft size={14} /> Return to Auditor
         </button>
 
-        <div className="inline-flex items-center border border-white/20 bg-black p-0.5">
+        <div className="grid w-full grid-cols-2 items-center border border-white/20 bg-black p-0.5 sm:inline-flex sm:w-auto">
           <button
             type="button"
             onClick={() => onChangeTab('privacy')}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 font-display text-xs font-black uppercase tracking-wider transition ${
+            className={`inline-flex items-center justify-center gap-1.5 px-3 py-2 font-display text-xs font-black uppercase tracking-wider transition sm:px-3.5 sm:py-1.5 ${
               tab === 'privacy' ? 'bg-white text-black' : 'text-zinc-400 hover:text-white'
             }`}
           >
-            <Lock size={13} /> Privacy Policy
+            <Lock size={13} className="shrink-0" /> Privacy Policy
           </button>
           <button
             type="button"
             onClick={() => onChangeTab('terms')}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 font-display text-xs font-black uppercase tracking-wider transition ${
+            className={`inline-flex items-center justify-center gap-1.5 px-3 py-2 font-display text-xs font-black uppercase tracking-wider transition sm:px-3.5 sm:py-1.5 ${
               tab === 'terms' ? 'bg-white text-black' : 'text-zinc-400 hover:text-white'
             }`}
           >
-            <Scale size={13} /> Terms &amp; Disclaimer
+            <Scale size={13} className="shrink-0" /> Terms &amp; Disclaimer
           </button>
         </div>
       </div>
 
       {/* Main Legal Content Container */}
-      <article className="border border-white/20 bg-white/[0.02] p-6 sm:p-12 text-zinc-300 leading-relaxed">
+      <article className="border border-white/20 bg-white/[0.02] p-5 text-sm leading-relaxed text-zinc-300 sm:p-12 sm:text-base">
         {tab === 'privacy' ? (
           <div className="space-y-6">
             <div className="inline-flex items-center gap-2 border border-[#00C853]/40 bg-[#00C853]/10 px-3 py-1 font-mono text-xs font-bold uppercase tracking-wider text-[#00C853]">

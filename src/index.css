@@ -10,6 +10,7 @@
 html {
   scroll-behavior: smooth;
   background: #0a0a0a;
+  overflow-x: clip;
 }
 
 body {
@@ -19,6 +20,7 @@ body {
   background: #0a0a0a;
   font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
 }
 
 button,
@@ -36,9 +38,11 @@ textarea {
   transition: transform 180ms ease, box-shadow 180ms ease;
 }
 
-.contract-card:hover {
-  transform: translateX(3px);
-  box-shadow: -6px 0 0 rgba(255, 255, 255, 0.08), 0 18px 55px rgba(0, 0, 0, 0.3);
+@media (hover: hover) {
+  .contract-card:hover {
+    transform: translateX(3px);
+    box-shadow: -6px 0 0 rgba(255, 255, 255, 0.08), 0 18px 55px rgba(0, 0, 0, 0.3);
+  }
 }
 
 textarea::-webkit-scrollbar {

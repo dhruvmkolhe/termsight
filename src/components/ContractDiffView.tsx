@@ -89,7 +89,7 @@ function DiffClauseCard({ item }: { item: DiffClauseItem }) {
   const sectionTrace = [item.originalSectionLabel, item.updatedSectionLabel].filter(Boolean).join(' → ');
 
   return (
-    <article className={`border border-white/10 border-l-[5px] ${sev.border} bg-[#141414] p-5 text-white`}>
+    <article className={`border border-white/10 border-l-[5px] ${sev.border} bg-[#141414] p-4 text-white sm:p-5`}>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <span className={`inline-flex items-center gap-1 border px-2 py-0.5 font-mono text-[10px] font-black uppercase tracking-wider ${chg.classes}`}>
@@ -118,18 +118,18 @@ function DiffClauseCard({ item }: { item: DiffClauseItem }) {
         <span className="font-mono text-[11px] text-zinc-400">{item.riskShiftSummary}</span>
       </div>
 
-      <p className="mt-2 text-sm leading-relaxed text-zinc-200">{item.explanation}</p>
+      <p className="mt-2 break-words text-sm leading-relaxed text-zinc-200">{item.explanation}</p>
 
       {/* Side-by-side / Stacked Original vs Updated Quotations */}
       {item.changeType !== 'UNCHANGED' ? (
         <div className="mt-4 grid grid-cols-1 gap-3 lg:grid-cols-2">
-          <div className="border border-white/10 bg-black/50 p-3.5">
-            <div className="mb-1.5 flex items-center justify-between font-mono text-[10px] font-bold uppercase tracking-wider text-zinc-400">
+          <div className="min-w-0 border border-white/10 bg-black/50 p-3.5">
+            <div className="mb-1.5 flex flex-wrap items-center justify-between gap-1 font-mono text-[10px] font-bold uppercase tracking-wider text-zinc-400">
               <span>Original Clause (Version 1)</span>
               {item.originalSectionLabel && <span>{item.originalSectionLabel}</span>}
             </div>
             {item.originalQuote ? (
-              <blockquote className="font-mono text-xs leading-relaxed italic text-zinc-300">
+              <blockquote className="break-words font-mono text-xs leading-relaxed italic text-zinc-300">
                 “{item.originalQuote}”
               </blockquote>
             ) : (
@@ -139,13 +139,13 @@ function DiffClauseCard({ item }: { item: DiffClauseItem }) {
             )}
           </div>
 
-          <div className="border border-white/10 bg-black/50 p-3.5">
-            <div className="mb-1.5 flex items-center justify-between font-mono text-[10px] font-bold uppercase tracking-wider text-[#38BDF8]">
+          <div className="min-w-0 border border-white/10 bg-black/50 p-3.5">
+            <div className="mb-1.5 flex flex-wrap items-center justify-between gap-1 font-mono text-[10px] font-bold uppercase tracking-wider text-[#38BDF8]">
               <span>Updated Clause (Version 2)</span>
               {item.updatedSectionLabel && <span>{item.updatedSectionLabel}</span>}
             </div>
             {item.updatedQuote ? (
-              <blockquote className="font-mono text-xs leading-relaxed italic text-zinc-200">
+              <blockquote className="break-words font-mono text-xs leading-relaxed italic text-zinc-200">
                 “{item.updatedQuote}”
               </blockquote>
             ) : (
@@ -157,7 +157,7 @@ function DiffClauseCard({ item }: { item: DiffClauseItem }) {
         </div>
       ) : (
         item.updatedQuote && (
-          <blockquote className="mt-3 border-l border-white/20 pl-3 font-mono text-xs italic text-zinc-400">
+          <blockquote className="mt-3 break-words border-l border-white/20 pl-3 font-mono text-xs italic text-zinc-400">
             “{item.updatedQuote}”
           </blockquote>
         )
@@ -193,14 +193,14 @@ export function ContractDiffView({
   }, [diff, filterType, showUnchanged]);
 
   return (
-    <section className="mt-10 border border-white/20 bg-white/[0.02] p-6 sm:p-8">
+    <section className="mt-10 border border-white/20 bg-white/[0.02] p-4 sm:p-8">
       <div className="mb-6 flex items-center gap-2 text-xs font-black uppercase tracking-[0.18em] text-[#38BDF8]">
-        <GitCompare size={16} /> Contract Version Comparison (Diff)
+        <GitCompare size={16} className="shrink-0" /> Contract Version Comparison (Diff)
       </div>
 
       {/* Score Shift Header */}
-      <div className="grid grid-cols-1 gap-6 border-b border-white/15 pb-8 md:grid-cols-3">
-        <div className="border border-white/15 bg-black/40 p-5">
+      <div className="grid grid-cols-1 gap-4 border-b border-white/15 pb-6 sm:gap-6 sm:pb-8 md:grid-cols-3">
+        <div className="border border-white/15 bg-black/40 p-4 sm:p-5">
           <span className="font-mono text-xs text-zinc-400 uppercase">Version 1 (Original)</span>
           <div className="mt-2 flex items-baseline gap-2">
             <span className={`font-display text-3xl font-black ${origScore.color}`}>{origScore.score}</span>
@@ -211,7 +211,7 @@ export function ContractDiffView({
           </p>
         </div>
 
-        <div className="border border-white/15 bg-black/40 p-5">
+        <div className="border border-white/15 bg-black/40 p-4 sm:p-5">
           <span className="font-mono text-xs text-zinc-400 uppercase">Version 2 (Renewal / Updated)</span>
           <div className="mt-2 flex items-baseline gap-2">
             <span className={`font-display text-3xl font-black ${updatedScore.color}`}>{updatedScore.score}</span>
@@ -222,7 +222,7 @@ export function ContractDiffView({
           </p>
         </div>
 
-        <div className="flex flex-col justify-center border border-white/15 bg-black/60 p-5">
+        <div className="flex flex-col justify-center border border-white/15 bg-black/60 p-4 sm:p-5">
           <span className="font-mono text-xs text-zinc-400 uppercase">Fairness Shift</span>
           <div className="mt-2 flex items-baseline gap-2">
             <span className={`font-display text-3xl font-black ${scoreDiff < 0 ? 'text-[#FF3B3B]' : scoreDiff > 0 ? 'text-[#00C853]' : 'text-zinc-300'}`}>

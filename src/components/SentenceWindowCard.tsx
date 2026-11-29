@@ -88,9 +88,9 @@ export function SentenceWindowCard({
         {/* Focal Sentence (Target of Embedding & Match) */}
         <div className="mb-3 border-l-4 border-[#38BDF8] bg-[#38BDF8]/10 p-3.5 sm:p-4">
           <div className="mb-1.5 flex items-center gap-1.5 font-mono text-[11px] font-black uppercase tracking-wider text-[#38BDF8]">
-            <Target size={13} /> Target Focal Sentence (Indexed Unit)
+            <Target size={13} className="shrink-0" /> Target Focal Sentence (Indexed Unit)
           </div>
-          <p className="font-mono text-xs sm:text-sm font-semibold leading-relaxed text-white">
+          <p className="break-words font-mono text-xs sm:text-sm font-semibold leading-relaxed text-white">
             "{item.focalSentence}"
           </p>
         </div>
@@ -98,16 +98,16 @@ export function SentenceWindowCard({
         {/* Surrounding Context Window */}
         {isExpanded && (
           <div className="mt-3 border border-white/10 bg-black/40 p-3 sm:p-4">
-            <div className="mb-2 flex items-center justify-between">
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 font-mono text-[11px] font-medium text-zinc-400">
-                <Layers size={13} className="text-zinc-300" />
+                <Layers size={13} className="shrink-0 text-zinc-300" />
                 <span>Expanded Sentence Window ({item.windowSentences.length} sentences context)</span>
               </div>
               <span className="font-mono text-[10px] text-zinc-500">
                 Chars {item.startChar}–{item.endChar}
               </span>
             </div>
-            <p className="font-mono text-xs leading-relaxed text-zinc-300">
+            <p className="break-words font-mono text-xs leading-relaxed text-zinc-300">
               {item.windowSentences.map((s, sIdx) => {
                 const isFocal = s.trim() === item.focalSentence.trim();
                 return (
@@ -129,12 +129,12 @@ export function SentenceWindowCard({
 
         {/* Action Toolbar */}
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {onJumpToDocument && (
               <button
                 type="button"
                 onClick={() => onJumpToDocument(item.startChar, item.endChar)}
-                className="inline-flex items-center gap-1.5 border border-white/20 bg-white/5 px-2.5 py-1 text-xs font-mono text-zinc-300 transition hover:border-white hover:text-white"
+                className="inline-flex min-h-8 items-center gap-1.5 border border-white/20 bg-white/5 px-2.5 py-1 text-xs font-mono text-zinc-300 transition hover:border-white hover:text-white"
               >
                 <FileText size={12} /> Jump to Document
               </button>
@@ -143,7 +143,7 @@ export function SentenceWindowCard({
               <button
                 type="button"
                 onClick={() => onOpenNegotiate(item.sectionTitle, item.focalSentence)}
-                className="inline-flex items-center gap-1.5 border border-[#38BDF8]/30 bg-[#38BDF8]/10 px-2.5 py-1 text-xs font-mono text-[#38BDF8] transition hover:bg-[#38BDF8]/20"
+                className="inline-flex min-h-8 items-center gap-1.5 border border-[#38BDF8]/30 bg-[#38BDF8]/10 px-2.5 py-1 text-xs font-mono text-[#38BDF8] transition hover:bg-[#38BDF8]/20"
               >
                 <ShieldAlert size={12} /> Counter-Draft
               </button>
@@ -153,7 +153,7 @@ export function SentenceWindowCard({
           <button
             type="button"
             onClick={handleCopy}
-            className="inline-flex items-center gap-1 text-xs font-mono text-zinc-400 hover:text-white"
+            className="inline-flex min-h-8 items-center gap-1 text-xs font-mono text-zinc-400 hover:text-white"
           >
             {copied ? <Check size={12} className="text-[#00C853]" /> : <Copy size={12} />}
             {copied ? 'Citation Copied' : 'Copy Citation'}

@@ -282,13 +282,13 @@ ${queryResult.retrievedWindows
   };
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-8 sm:space-y-10">
       {/* Header Banner */}
-      <div className="border border-[#38BDF8]/30 bg-[#38BDF8]/[0.06] p-6 sm:p-8">
+      <div className="border border-[#38BDF8]/30 bg-[#38BDF8]/[0.06] p-4 sm:p-8">
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
-          <div>
-            <div className="mb-3 inline-flex items-center gap-2 border border-[#38BDF8]/40 bg-[#38BDF8]/15 px-3 py-1 font-mono text-xs font-black uppercase tracking-wider text-[#38BDF8]">
-              <Cpu size={14} /> RAG ANALYZER · Sentence Window Retrieval Architecture
+          <div className="min-w-0">
+            <div className="mb-3 inline-flex max-w-full flex-wrap items-center gap-2 border border-[#38BDF8]/40 bg-[#38BDF8]/15 px-3 py-1 font-mono text-[10px] font-black uppercase tracking-wider text-[#38BDF8] sm:text-xs">
+              <Cpu size={14} className="shrink-0" /> RAG ANALYZER · Sentence Window Retrieval Architecture
             </div>
             <h1 className="font-display text-3xl font-black tracking-tight text-white sm:text-5xl">
               Legal Contract <span className="text-[#38BDF8]">RAG Analyzer</span>
@@ -332,7 +332,7 @@ ${queryResult.retrievedWindows
       </div>
 
       {/* Massive Contracts Presets & Custom Upload Selector */}
-      <div className="border border-white/20 bg-white/[0.02] p-5 sm:p-7">
+      <div className="border border-white/20 bg-white/[0.02] p-4 sm:p-7">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2 font-display text-sm font-black uppercase tracking-wider text-white">
             <BookOpen size={16} className="text-[#38BDF8]" /> Select Massive Contract Preset:
@@ -469,7 +469,7 @@ ${queryResult.retrievedWindows
       </div>
 
       {/* Quick-Action Preset Query Buttons Matrix */}
-      <div className="border border-white/20 bg-white/[0.03] p-5 sm:p-7">
+      <div className="border border-white/20 bg-white/[0.03] p-4 sm:p-7">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-2 font-display text-base font-black uppercase tracking-wider text-white">
@@ -543,26 +543,26 @@ ${queryResult.retrievedWindows
       </div>
 
       {/* Freeform Query & Controls Bar */}
-      <div className="border border-white/20 bg-black/80 p-5 sm:p-7">
+      <div className="border border-white/20 bg-black/80 p-4 sm:p-7">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2 font-display text-sm font-black uppercase tracking-wider text-white">
-            <Search size={16} className="text-[#38BDF8]" /> Ask Anything (Sentence Window Semantic Search)
+            <Search size={16} className="shrink-0 text-[#38BDF8]" /> Ask Anything (Sentence Window Semantic Search)
           </div>
 
           {/* Controls: Window Radius & AI Mode */}
-          <div className="flex flex-wrap items-center gap-4">
+          <div className="flex flex-wrap items-center gap-3 sm:gap-4">
             {/* Window Radius Slider */}
-            <div className="flex items-center gap-2 font-mono text-xs text-zinc-300">
-              <Sliders size={13} className="text-zinc-400" />
+            <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-zinc-300">
+              <Sliders size={13} className="shrink-0 text-zinc-400" />
               <span>Window Radius: <strong>±{windowRadius}</strong> sentences</span>
-              <div className="flex gap-1">
+              <div className="flex gap-1.5">
                 {[1, 2, 3, 4].map((r) => (
                   <button
                     key={r}
                     type="button"
                     aria-label={`Window radius ±${r} sentences`}
                     onClick={() => setWindowRadius(r)}
-                    className={`h-5 w-5 font-mono text-[10px] font-bold ${
+                    className={`h-8 w-8 font-mono text-xs font-bold sm:h-7 sm:w-7 ${
                       windowRadius === r
                         ? 'bg-[#38BDF8] text-black'
                         : 'border border-white/20 bg-white/5 text-zinc-400 hover:text-white'
@@ -578,7 +578,7 @@ ${queryResult.retrievedWindows
             <button
               type="button"
               onClick={() => setUseServerAi(!useServerAi)}
-              className={`inline-flex items-center gap-1.5 border px-2.5 py-1 font-mono text-xs font-bold transition ${
+              className={`inline-flex min-h-8 items-center gap-1.5 border px-2.5 py-1 font-mono text-xs font-bold transition ${
                 useServerAi
                   ? 'border-[#00C853] bg-[#00C853]/15 text-[#00C853]'
                   : 'border-white/20 bg-white/5 text-zinc-400'
@@ -641,9 +641,9 @@ ${queryResult.retrievedWindows
         {!isQuerying && queryResult && (
           <div className="space-y-6">
             {/* Executive Synthesis Summary Card */}
-            <div className="border-2 border-white/20 bg-black/80 p-6 sm:p-8">
+            <div className="border-2 border-white/20 bg-black/80 p-4 sm:p-8">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
-                <div className="flex flex-wrap items-center gap-3">
+                <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                   <span
                     className={`border px-3 py-1 font-mono text-xs font-black uppercase tracking-wider ${
                       queryResult.riskVerdict === 'HIGH RISK'
@@ -666,11 +666,11 @@ ${queryResult.retrievedWindows
                   </span>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
                     onClick={copyExecutiveBrief}
-                    className="inline-flex items-center gap-1.5 border border-white/25 bg-white/5 px-3 py-1 text-xs font-mono text-zinc-300 hover:border-white hover:text-white"
+                    className="inline-flex min-h-8 items-center gap-1.5 border border-white/25 bg-white/5 px-3 py-1 text-xs font-mono text-zinc-300 hover:border-white hover:text-white"
                   >
                     {copiedBrief ? <Check size={12} className="text-[#00C853]" /> : <Copy size={12} />}
                     {copiedBrief ? 'Brief Copied' : 'Copy Brief'}
@@ -678,7 +678,7 @@ ${queryResult.retrievedWindows
                   <button
                     type="button"
                     onClick={() => setShowFullDocViewer(!showFullDocViewer)}
-                    className="inline-flex items-center gap-1.5 border border-white/25 bg-white/5 px-3 py-1 text-xs font-mono text-zinc-300 hover:border-white hover:text-white"
+                    className="inline-flex min-h-8 items-center gap-1.5 border border-white/25 bg-white/5 px-3 py-1 text-xs font-mono text-zinc-300 hover:border-white hover:text-white"
                   >
                     <BookOpen size={12} />
                     {showFullDocViewer ? 'Hide Document' : 'View Full Text'}
@@ -728,9 +728,9 @@ ${queryResult.retrievedWindows
 
             {/* Retrieved Sentence Windows Breakdown */}
             <div>
-              <div className="mb-4 flex items-center justify-between">
-                <div className="flex items-center gap-2 font-display text-lg font-black uppercase tracking-wider text-white">
-                  <Layers size={18} className="text-[#38BDF8]" /> Retrieved Sentence Windows ({queryResult.retrievedWindows.length})
+              <div className="mb-4 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex items-center gap-2 font-display text-base font-black uppercase tracking-wider text-white sm:text-lg">
+                  <Layers size={18} className="shrink-0 text-[#38BDF8]" /> Retrieved Sentence Windows ({queryResult.retrievedWindows.length})
                 </div>
                 <span className="font-mono text-xs text-zinc-400">
                   Target focal sentences highlighted with surrounding context
@@ -771,21 +771,22 @@ ${queryResult.retrievedWindows
 
       {/* Full Document Viewer with Highlight Tracking */}
       {showFullDocViewer && (
-        <div ref={docViewerRef} className="border border-white/25 bg-[#0A0A0A] p-6">
-          <div className="mb-3 flex items-center justify-between border-b border-white/15 pb-3">
-            <div className="flex items-center gap-2 font-display text-sm font-black uppercase text-white">
-              <FileText size={16} className="text-[#38BDF8]" /> Full Contract Inspector: {documentTitle}
+        <div ref={docViewerRef} className="border border-white/25 bg-[#0A0A0A] p-4 sm:p-6">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-white/15 pb-3">
+            <div className="flex min-w-0 items-center gap-2 font-display text-xs font-black uppercase text-white sm:text-sm">
+              <FileText size={16} className="shrink-0 text-[#38BDF8]" />
+              <span className="truncate">Full Contract Inspector: {documentTitle}</span>
             </div>
             <button
               type="button"
               onClick={() => setShowFullDocViewer(false)}
-              className="font-mono text-xs text-zinc-400 hover:text-white"
+              className="shrink-0 font-mono text-xs text-zinc-400 hover:text-white"
             >
               [Close Inspector]
             </button>
           </div>
 
-          <div className="max-h-[500px] overflow-y-auto whitespace-pre-wrap font-mono text-xs leading-relaxed text-zinc-300 bg-black/60 p-4 border border-white/10">
+          <div className="max-h-[60vh] overflow-y-auto break-words whitespace-pre-wrap border border-white/10 bg-black/60 p-3 font-mono text-xs leading-relaxed text-zinc-300 sm:max-h-[500px] sm:p-4">
             {highlightRange ? (
               <>
                 <span>{rawContractText.substring(0, highlightRange.start)}</span>

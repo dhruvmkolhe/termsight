@@ -65,11 +65,11 @@ export function Results({
         </div>
 
         {/* Action Buttons: Copy, PDF Export, Legal Notices, Share */}
-        <div className="flex flex-wrap items-center gap-2 self-start md:self-auto">
+        <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center md:self-auto">
           <button
             type="button"
             onClick={onCopy}
-            className="inline-flex min-h-11 items-center justify-center gap-2 border-2 border-white bg-white px-4 font-display text-xs font-black uppercase tracking-[0.08em] text-black transition hover:bg-black hover:text-white focus:outline-none"
+            className="inline-flex min-h-11 items-center justify-center gap-2 border-2 border-white bg-white px-3 font-display text-xs font-black uppercase tracking-[0.08em] text-black transition hover:bg-black hover:text-white focus:outline-none sm:px-4"
           >
             {copied ? <Check size={16} strokeWidth={3} /> : <Clipboard size={16} strokeWidth={2.5} />}
             {copied ? t('copied', 'Copied') : t('copySummary', 'Copy summary')}
@@ -78,7 +78,7 @@ export function Results({
             type="button"
             onClick={onOpenNotices}
             title="Generate Formal Legal Letters (Arbitration Opt-out, GDPR purge, Cancellation)"
-            className="inline-flex min-h-11 items-center justify-center gap-2 border border-[#38BDF8]/50 bg-[#38BDF8]/10 px-4 font-display text-xs font-black uppercase tracking-[0.08em] text-[#38BDF8] transition hover:bg-[#38BDF8] hover:text-black focus:outline-none"
+            className="inline-flex min-h-11 items-center justify-center gap-2 border border-[#38BDF8]/50 bg-[#38BDF8]/10 px-3 font-display text-xs font-black uppercase tracking-[0.08em] text-[#38BDF8] transition hover:bg-[#38BDF8] hover:text-black focus:outline-none sm:px-4"
           >
             <Scale size={15} /> {t('legalNotices', 'Legal Notices')}
           </button>
@@ -86,7 +86,7 @@ export function Results({
             type="button"
             onClick={handlePrint}
             title="Download / Print 1-Page Summary PDF"
-            className="inline-flex min-h-11 items-center justify-center gap-2 border border-white/30 bg-white/5 px-4 font-display text-xs font-black uppercase tracking-[0.08em] text-white transition hover:bg-white hover:text-black focus:outline-none"
+            className="inline-flex min-h-11 items-center justify-center gap-2 border border-white/30 bg-white/5 px-3 font-display text-xs font-black uppercase tracking-[0.08em] text-white transition hover:bg-white hover:text-black focus:outline-none sm:px-4"
           >
             <Download size={15} /> {t('printPdf', 'Print / Save PDF')}
           </button>
@@ -168,7 +168,7 @@ export function Results({
           </div>
 
           {/* Search Box */}
-          <div className="relative min-w-[260px] max-w-md flex-1">
+          <div className="relative w-full min-w-0 lg:max-w-md lg:flex-1">
             <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-zinc-400">
               <Search size={16} />
             </div>
@@ -177,7 +177,7 @@ export function Results({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search clauses (e.g. arbitration, liability, refund)..."
-              className="w-full border border-white/25 bg-black py-2 pl-9 pr-8 text-xs font-medium text-white placeholder:text-zinc-500 focus:border-white focus:outline-none"
+              className="min-h-10 w-full border border-white/25 bg-black py-2 pl-9 pr-8 text-sm font-medium text-white placeholder:text-zinc-500 focus:border-white focus:outline-none sm:text-xs"
             />
             {searchQuery && (
               <button
@@ -193,7 +193,7 @@ export function Results({
         </div>
 
         {/* Showing count text */}
-        <div className="flex items-center justify-between border-b border-white/10 pb-3 text-xs font-mono text-zinc-400">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3 text-xs font-mono text-zinc-400">
           <span>
             Showing <strong className="text-white">{filteredClauses.length}</strong> of {total} clauses
             {selectedRisk !== 'all' && <span> (filtered by {selectedRisk})</span>}

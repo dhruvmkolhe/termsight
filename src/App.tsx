@@ -410,80 +410,81 @@ export function App() {
     }
   };
 
+  const showStickyMobileCta = appMode === 'single' && !isNotFound && !isLegalView && text.trim().length >= 120 && !loading && !analysis;
+
   return (
-    <div className="flex min-h-screen flex-col bg-[#0A0A0A] text-white">
+    <div className="flex min-h-screen flex-col overflow-x-clip bg-[#0A0A0A] text-white">
       {/* Header Landmark */}
       <header className="border-b border-white/15">
-        <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-8 sm:py-5 lg:px-10">
-          <div className="flex items-center gap-3 sm:gap-6">
-            <a
-              href="#top"
-              onClick={(e) => {
-                e.preventDefault();
+        <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-8 sm:py-5 lg:px-10">
+          <a
+            href="#top"
+            onClick={(e) => {
+              e.preventDefault();
+              setIsNotFound(false);
+              setIsLegalView(null);
+              setAppMode('single');
+              window.history.pushState({}, '', getAppPath('/'));
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            className="font-display text-lg font-black tracking-[-0.04em] shrink-0"
+          >
+            TS<span className="text-[#FF3B3B]">/</span>
+          </a>
+
+          {/* Mode Switch: Single Audit vs Contract Diff vs RAG Pro */}
+          <nav className="order-last grid w-full grid-cols-3 border border-white/20 bg-black p-0.5 sm:order-none sm:mr-auto sm:ml-4 sm:inline-flex sm:w-auto lg:ml-6">
+            <button
+              type="button"
+              onClick={() => {
                 setIsNotFound(false);
                 setIsLegalView(null);
                 setAppMode('single');
                 window.history.pushState({}, '', getAppPath('/'));
-                window.scrollTo({ top: 0, behavior: 'smooth' });
+                trackCta('nav_switch_single');
               }}
-              className="font-display text-lg font-black tracking-[-0.04em]"
+              className={`whitespace-nowrap inline-flex items-center justify-center gap-1.5 px-2 py-2 text-[11px] font-black uppercase tracking-wider transition sm:px-3 sm:py-1.5 sm:text-xs ${
+                appMode === 'single' && !isNotFound && !isLegalView ? 'bg-white text-black' : 'text-zinc-400 hover:text-white'
+              }`}
             >
-              TS<span className="text-[#FF3B3B]">/</span>
-            </a>
-            {/* Mode Switch: Single Audit vs Contract Diff vs RAG Pro */}
-            <nav className="inline-flex max-w-full items-center border border-white/20 bg-black p-0.5 shrink-0 overflow-x-auto">
-              <button
-                type="button"
-                onClick={() => {
-                  setIsNotFound(false);
-                  setIsLegalView(null);
-                  setAppMode('single');
-                  window.history.pushState({}, '', getAppPath('/'));
-                  trackCta('nav_switch_single');
-                }}
-                className={`whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-black uppercase tracking-wider transition ${
-                  appMode === 'single' && !isNotFound && !isLegalView ? 'bg-white text-black' : 'text-zinc-400 hover:text-white'
-                }`}
-              >
-                <FileSearch size={13} className="shrink-0" />
-                <span>{t('navAudit', 'Audit')}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setIsNotFound(false);
-                  setIsLegalView(null);
-                  setAppMode('diff');
-                  window.history.pushState({}, '', getAppPath('/?mode=diff'));
-                  trackCta('nav_switch_diff');
-                }}
-                className={`whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-black uppercase tracking-wider transition ${
-                  appMode === 'diff' && !isNotFound && !isLegalView ? 'bg-white text-black' : 'text-zinc-400 hover:text-white'
-                }`}
-              >
-                <GitCompare size={13} className="shrink-0" />
-                <span>{t('navDiff', 'Diff')}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setIsNotFound(false);
-                  setIsLegalView(null);
-                  setAppMode('rag');
-                  window.history.pushState({}, '', getAppPath('/?mode=rag'));
-                  trackCta('nav_switch_rag');
-                }}
-                className={`whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-black uppercase tracking-wider transition ${
-                  appMode === 'rag' && !isNotFound && !isLegalView
-                    ? 'bg-[#38BDF8] text-black shadow-[0_0_15px_rgba(56,189,248,0.4)]'
-                    : 'text-[#38BDF8] hover:bg-[#38BDF8]/10'
-                }`}
-              >
-                <Cpu size={13} className="shrink-0" />
-                <span>{t('navRagPro', 'RAG ANALYZER')}</span>
-              </button>
-            </nav>
-          </div>
+              <FileSearch size={13} className="shrink-0" />
+              <span className="truncate">{t('navAudit', 'Audit')}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setIsNotFound(false);
+                setIsLegalView(null);
+                setAppMode('diff');
+                window.history.pushState({}, '', getAppPath('/?mode=diff'));
+                trackCta('nav_switch_diff');
+              }}
+              className={`whitespace-nowrap inline-flex items-center justify-center gap-1.5 px-2 py-2 text-[11px] font-black uppercase tracking-wider transition sm:px-3 sm:py-1.5 sm:text-xs ${
+                appMode === 'diff' && !isNotFound && !isLegalView ? 'bg-white text-black' : 'text-zinc-400 hover:text-white'
+              }`}
+            >
+              <GitCompare size={13} className="shrink-0" />
+              <span className="truncate">{t('navDiff', 'Diff')}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setIsNotFound(false);
+                setIsLegalView(null);
+                setAppMode('rag');
+                window.history.pushState({}, '', getAppPath('/?mode=rag'));
+                trackCta('nav_switch_rag');
+              }}
+              className={`whitespace-nowrap inline-flex items-center justify-center gap-1.5 px-2 py-2 text-[11px] font-black uppercase tracking-wider transition sm:px-3 sm:py-1.5 sm:text-xs ${
+                appMode === 'rag' && !isNotFound && !isLegalView
+                  ? 'bg-[#38BDF8] text-black shadow-[0_0_15px_rgba(56,189,248,0.4)]'
+                  : 'text-[#38BDF8] hover:bg-[#38BDF8]/10'
+              }`}
+            >
+              <Cpu size={13} className="shrink-0" />
+              <span className="truncate">{t('navRagPro', 'RAG ANALYZER')}</span>
+            </button>
+          </nav>
 
           <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
             <div className="hidden xl:flex items-center gap-2 whitespace-nowrap text-[10px] font-black uppercase tracking-[0.17em] text-white/45 sm:text-xs">
@@ -546,22 +547,22 @@ export function App() {
                 </Suspense>
               ) : appMode === 'single' ? (
                 <>
-                  <h1 className="font-display text-4xl xs:text-5xl sm:text-7xl md:text-8xl lg:text-9xl font-black leading-[0.88] sm:leading-[0.84] tracking-[-0.075em]">
+                  <h1 className="font-display text-[2.75rem] sm:text-7xl md:text-8xl lg:text-9xl font-black leading-[0.88] sm:leading-[0.84] tracking-[-0.075em]">
                     TermSight<span className="text-[#FF3B3B]">.</span>
                   </h1>
-                  <p className="mt-7 max-w-3xl font-display text-2xl font-bold leading-tight tracking-[-0.03em] text-white sm:text-4xl md:text-5xl">
+                  <p className="mt-5 sm:mt-7 max-w-3xl font-display text-2xl font-bold leading-tight tracking-[-0.03em] text-white sm:text-4xl md:text-5xl">
                     {t('heroTagline1', 'You clicked accept.')}<br className="hidden sm:block" /> <span className="text-[#38BDF8]">{t('heroTagline2', 'We read it for you.')}</span>
                   </p>
-                  <p className="mt-5 max-w-2xl text-base font-medium leading-7 text-[#E0F2FE] sm:text-lg">
+                  <p className="mt-4 sm:mt-5 max-w-2xl text-sm font-medium leading-6 text-[#E0F2FE] sm:text-lg sm:leading-7">
                     {t('heroSubtitle', 'Paste the legal wall of text, upload a PDF/DOCX, or fetch any terms URL to reveal hidden predatory clauses.')}
                   </p>
 
                   {/* Presets */}
-                  <div className="mt-8">
+                  <div className="mt-7 sm:mt-8">
                     <div className="mb-3 flex items-center gap-2 text-xs font-black uppercase tracking-[0.15em] text-zinc-300">
                       <Sparkles size={13} className="text-[#38BDF8]" /> {t('sampleTitle', 'Try a sample contract:')}
                     </div>
-                    <div className="flex flex-wrap gap-2.5">
+                    <div className="flex flex-wrap gap-2 sm:gap-2.5">
                       {SAMPLE_CONTRACTS.map((sample) => {
                         const RiskIcon =
                           sample.risk === 'red'
@@ -575,7 +576,7 @@ export function App() {
                             key={sample.id}
                             type="button"
                             onClick={() => loadPreset(sample)}
-                            className={`inline-flex items-center gap-2 border px-3.5 py-2 text-xs font-black transition ${
+                            className={`inline-flex min-h-10 items-center gap-2 border px-3 py-2 text-left text-xs font-black transition sm:px-3.5 ${
                               activePreset === sample.id
                                 ? 'border-white bg-white text-black shadow-md'
                                 : sample.riskClass
@@ -590,7 +591,7 @@ export function App() {
                   </div>
 
                   {/* Item 29: Immediate Above-The-Fold Primary CTA */}
-                  <div className="mt-7 flex flex-wrap items-center gap-3">
+                  <div className="mt-7 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
                     <button
                       type="button"
                       onClick={() => {
@@ -604,7 +605,7 @@ export function App() {
                           document.querySelector('textarea')?.focus();
                         }
                       }}
-                      className="group inline-flex min-h-12 items-center justify-center gap-2 border-2 border-white bg-white px-6 font-display text-sm font-black uppercase tracking-wider text-black transition hover:bg-black hover:text-white"
+                      className="group inline-flex min-h-12 w-full items-center justify-center gap-2 border-2 border-white bg-white px-6 font-display text-sm font-black uppercase tracking-wider text-black transition hover:bg-black hover:text-white sm:w-auto"
                     >
                       <FileSearch size={16} strokeWidth={3} />
                       <span>{text.trim().length >= 120 ? t('analyzeBtn', 'Analyze Contract') : 'Quick Audit (SaaS Demo)'}</span>
@@ -617,7 +618,7 @@ export function App() {
                         document.getElementById('input-box')?.scrollIntoView({ behavior: 'smooth' });
                         document.querySelector('textarea')?.focus();
                       }}
-                      className="inline-flex min-h-12 items-center justify-center gap-2 border border-white/25 bg-white/5 px-5 font-display text-xs font-black uppercase tracking-wider text-zinc-300 transition hover:border-white hover:text-white"
+                      className="inline-flex min-h-12 w-full items-center justify-center gap-2 border border-white/25 bg-white/5 px-5 font-display text-xs font-black uppercase tracking-wider text-zinc-300 transition hover:border-white hover:text-white sm:w-auto"
                     >
                       <FileText size={14} /> Paste Custom Terms
                     </a>
@@ -625,39 +626,39 @@ export function App() {
 
                   {/* Input Mode Tabs: Paste | File Dropzone | Fetch URL */}
                   <div id="input-box" className="mt-8 border border-white/25 bg-white/[0.04] p-3 sm:mt-10 sm:p-5">
-                    <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3">
-                      <div className="flex items-center gap-2">
+                    <div className="mb-4 flex flex-col gap-3 border-b border-white/10 pb-3 lg:flex-row lg:items-center lg:justify-between">
+                      <div className="flex w-full items-center gap-1 overflow-x-auto pb-1 sm:w-auto sm:gap-2 sm:pb-0">
                         <button
                           type="button"
                           onClick={() => setActiveTab('paste')}
-                          className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-black uppercase tracking-wider transition ${
+                          className={`whitespace-nowrap flex items-center gap-1.5 px-2.5 py-2 text-xs font-black uppercase tracking-wider transition sm:px-3 sm:py-1.5 ${
                             activeTab === 'paste' ? 'border-b-2 border-white text-white' : 'text-zinc-400 hover:text-white'
                           }`}
                         >
-                          <FileText size={14} /> {t('tabPaste', 'Paste Text')}
+                          <FileText size={14} className="shrink-0" /> {t('tabPaste', 'Paste Text')}
                         </button>
                         <button
                           type="button"
                           onClick={() => setActiveTab('upload')}
-                          className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-black uppercase tracking-wider transition ${
+                          className={`whitespace-nowrap flex items-center gap-1.5 px-2.5 py-2 text-xs font-black uppercase tracking-wider transition sm:px-3 sm:py-1.5 ${
                             activeTab === 'upload' ? 'border-b-2 border-white text-white' : 'text-zinc-400 hover:text-white'
                           }`}
                         >
-                          <UploadCloud size={14} /> {t('tabUpload', 'Drop PDF / DOCX')}
+                          <UploadCloud size={14} className="shrink-0" /> {t('tabUpload', 'Drop PDF / DOCX')}
                         </button>
                         <button
                           type="button"
                           onClick={() => setActiveTab('url')}
-                          className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-black uppercase tracking-wider transition ${
+                          className={`whitespace-nowrap flex items-center gap-1.5 px-2.5 py-2 text-xs font-black uppercase tracking-wider transition sm:px-3 sm:py-1.5 ${
                             activeTab === 'url' ? 'border-b-2 border-white text-white' : 'text-zinc-400 hover:text-white'
                           }`}
                         >
-                          <ExternalLink size={14} /> {t('tabUrl', 'Fetch URL')}
+                          <ExternalLink size={14} className="shrink-0" /> {t('tabUrl', 'Fetch URL')}
                         </button>
                       </div>
 
                       {/* Feature 4: Privacy Mode Toggle */}
-                      <div className="flex items-center gap-3">
+                      <div className="flex w-full flex-wrap items-center justify-between gap-2 sm:gap-3 lg:w-auto lg:justify-end">
                         <button
                           type="button"
                           onClick={() => {
@@ -666,7 +667,7 @@ export function App() {
                             trackCta('privacy_mode_toggled', { enabled: nextState });
                           }}
                           title="Anonymize names, emails, phone numbers, and dollar amounts client-side before sending to AI"
-                          className={`inline-flex items-center gap-1.5 border px-2.5 py-1 text-xs font-bold transition ${
+                          className={`inline-flex items-center gap-1.5 border px-2.5 py-1.5 text-xs font-bold transition ${
                             privacyMode
                               ? 'border-[#00C853] bg-[#00C853]/15 text-[#00C853]'
                               : 'border-white/20 bg-black text-zinc-400 hover:text-white'
@@ -675,7 +676,7 @@ export function App() {
                           {privacyMode ? <Lock size={12} /> : <Unlock size={12} />}
                           <span>{t('privacyShield', 'Privacy Shield')}: {privacyMode ? t('privacyOn', 'ON') : t('privacyOff', 'OFF')}</span>
                         </button>
-                        <span className="font-mono text-[10px] font-bold text-[#38BDF8] sm:text-xs">
+                        <span className="font-mono text-[11px] font-bold text-[#38BDF8] sm:text-xs">
                           {wordCount} {t('words', 'words')} · {characterCount.toLocaleString()} {t('chars', 'chars')}
                         </span>
                       </div>
@@ -683,7 +684,7 @@ export function App() {
 
                     {/* Tab 1: Paste Text */}
                     {activeTab === 'paste' && (
-                      <div className="relative">
+                      <div className="space-y-2">
                         <textarea
                           value={text}
                           onChange={(e) => {
@@ -696,17 +697,23 @@ export function App() {
                             'pastePlaceholder',
                             'Paste the complete agreement or legal text here… (e.g. Terms of Service, Privacy Policy, Freelance Agreement, or EULA)'
                           )}
-                          rows={14}
-                          className="w-full border border-white/20 bg-[#0A0A0A] p-4 font-mono text-xs text-white placeholder-zinc-500 focus:border-white focus:outline-none focus:ring-1 focus:ring-white sm:text-sm"
+                          rows={10}
+                          className="min-h-[220px] w-full border border-white/20 bg-[#0A0A0A] p-3 font-mono text-sm text-white placeholder-zinc-500 focus:border-white focus:outline-none focus:ring-1 focus:ring-white sm:min-h-[300px] sm:p-4"
                         />
-                        {uploadedFileName && (
-                          <div className="absolute bottom-4 left-4 border border-[#38BDF8]/40 bg-black/80 px-2.5 py-1 font-mono text-xs text-[#38BDF8]">
-                            {uploadedFileName}
-                          </div>
-                        )}
-                        {privacyMode && piiMaskResult.count > 0 && (
-                          <div className="absolute top-4 right-4 flex items-center gap-1 border border-[#00C853]/40 bg-black/90 px-2 py-1 font-mono text-[10px] text-[#00C853]">
-                            <Lock size={10} /> {piiMaskResult.count} PII items will be redacted
+                        {(uploadedFileName || (privacyMode && piiMaskResult.count > 0)) && (
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            {uploadedFileName ? (
+                              <div className="max-w-full truncate border border-[#38BDF8]/40 bg-black/80 px-2.5 py-1 font-mono text-xs text-[#38BDF8]">
+                                {uploadedFileName}
+                              </div>
+                            ) : (
+                              <span />
+                            )}
+                            {privacyMode && piiMaskResult.count > 0 && (
+                              <div className="inline-flex items-center gap-1 border border-[#00C853]/40 bg-black/90 px-2.5 py-1 font-mono text-[11px] text-[#00C853]">
+                                <Lock size={11} /> {piiMaskResult.count} PII items will be redacted
+                              </div>
+                            )}
                           </div>
                         )}
                       </div>
@@ -722,10 +729,10 @@ export function App() {
                           if (file) void handleFileUpload(file);
                         }}
                         onClick={() => fileInputRef.current?.click()}
-                        className="flex min-h-64 cursor-pointer flex-col items-center justify-center border-2 border-dashed border-white/25 bg-black/40 p-8 text-center transition hover:border-white hover:bg-white/[0.02]"
+                        className="flex min-h-48 cursor-pointer flex-col items-center justify-center border-2 border-dashed border-white/25 bg-black/40 p-5 text-center transition hover:border-white hover:bg-white/[0.02] sm:min-h-64 sm:p-8"
                       >
                         <UploadCloud size={38} className="mb-3 text-[#38BDF8]" />
-                        <p className="font-display text-lg font-bold text-white">
+                        <p className="font-display text-base font-bold text-white sm:text-lg">
                           {t('dropFileTitle', 'Drop your contract file here')}
                         </p>
                         <p className="mt-1 text-xs text-zinc-400">
@@ -743,7 +750,7 @@ export function App() {
                         />
                         <button
                           type="button"
-                          className="mt-4 border border-white/30 bg-white/10 px-4 py-1.5 font-display text-xs font-black uppercase tracking-wider text-white hover:bg-white hover:text-black"
+                          className="mt-4 border border-white/30 bg-white/10 px-4 py-2 font-display text-xs font-black uppercase tracking-wider text-white hover:bg-white hover:text-black"
                         >
                           Browse Files
                         </button>
@@ -752,7 +759,7 @@ export function App() {
 
                     {/* Tab 3: URL Fetcher */}
                     {activeTab === 'url' && (
-                      <div className="space-y-4 p-4 sm:p-6">
+                      <div className="space-y-4 p-2 sm:p-6">
                         <div>
                           <label htmlFor="url-input" className="block text-xs font-black uppercase tracking-wider text-zinc-300">
                             Webpage URL to scrape:
@@ -764,13 +771,13 @@ export function App() {
                               value={urlInput}
                               onChange={(e) => setUrlInput(e.target.value)}
                               placeholder="https://example.com/terms-of-service"
-                              className="flex-1 border border-white/20 bg-[#0A0A0A] p-3 font-mono text-xs text-white placeholder-zinc-500 focus:border-white focus:outline-none"
+                              className="min-h-12 flex-1 border border-white/20 bg-[#0A0A0A] p-3 font-mono text-sm text-white placeholder-zinc-500 focus:border-white focus:outline-none sm:text-xs"
                             />
                             <button
                               type="button"
                               onClick={() => void fetchUrl()}
                               disabled={urlLoading}
-                              className="inline-flex min-h-12 items-center justify-center gap-2 border-2 border-white bg-white px-6 font-display text-xs font-black uppercase tracking-wider text-black transition hover:bg-black hover:text-white disabled:opacity-50"
+                              className="inline-flex min-h-12 w-full items-center justify-center gap-2 border-2 border-white bg-white px-6 font-display text-xs font-black uppercase tracking-wider text-black transition hover:bg-black hover:text-white disabled:opacity-50 sm:w-auto"
                             >
                               {urlLoading ? <LoaderCircle className="animate-spin" size={16} /> : <ExternalLink size={16} />}
                               {urlLoading ? 'Fetching...' : 'Fetch Terms'}
@@ -798,7 +805,7 @@ export function App() {
                         type="button"
                         onClick={analyze}
                         disabled={loading}
-                        className="group inline-flex min-h-16 w-full items-center justify-center gap-3 border-2 border-white bg-white px-8 font-display text-lg font-black uppercase tracking-[0.06em] text-black transition hover:bg-black hover:text-white focus:outline-none focus:ring-4 focus:ring-white/25 disabled:cursor-wait disabled:opacity-70 sm:w-auto sm:min-w-52"
+                        className="group inline-flex min-h-14 w-full items-center justify-center gap-3 border-2 border-white bg-white px-5 font-display text-base font-black uppercase tracking-[0.06em] text-black transition hover:bg-black hover:text-white focus:outline-none focus:ring-4 focus:ring-white/25 disabled:cursor-wait disabled:opacity-70 sm:min-h-16 sm:w-auto sm:min-w-52 sm:px-8 sm:text-lg"
                       >
                         {loading ? <LoaderCircle className="animate-spin" size={22} strokeWidth={3} /> : <FileSearch size={22} strokeWidth={3} />}
                         {loading ? t('analyzingBtn', 'Auditing Contract...') : t('analyzeBtn', 'Analyze Contract')}
@@ -821,31 +828,31 @@ export function App() {
                     <button
                       type="button"
                       onClick={loadDiffPreset}
-                      className="inline-flex items-center gap-1.5 border border-[#38BDF8]/40 bg-[#38BDF8]/10 px-3 py-1.5 text-xs font-black text-[#38BDF8] hover:bg-[#38BDF8]/20"
+                      className="inline-flex min-h-10 items-center gap-1.5 border border-[#38BDF8]/40 bg-[#38BDF8]/10 px-3 py-2 text-left text-xs font-black text-[#38BDF8] hover:bg-[#38BDF8]/20"
                     >
-                      <Zap size={13} /> {t('diffLoadSample', 'Load Sample Diff (Sneaky Terms Update)')}
+                      <Zap size={13} className="shrink-0" /> {t('diffLoadSample', 'Load Sample Diff (Sneaky Terms Update)')}
                     </button>
                   </div>
 
-                  <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
-                    <div className="border border-white/25 bg-black/60 p-4">
+                  <div className="mt-6 grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-2">
+                    <div className="border border-white/25 bg-black/60 p-3 sm:p-4">
                       <div className="mb-2 font-mono text-xs font-bold uppercase text-zinc-400">{t('diffDocA', 'Original Terms (Version 1)')}</div>
                       <textarea
                         value={diffDocA}
                         onChange={(e) => setDiffDocA(e.target.value)}
                         placeholder={t('diffPlaceholderA', 'Paste original agreement...')}
-                        rows={12}
-                        className="w-full border border-white/20 bg-[#0A0A0A] p-4 font-mono text-xs text-white focus:border-white focus:outline-none"
+                        rows={9}
+                        className="min-h-[200px] w-full border border-white/20 bg-[#0A0A0A] p-3 font-mono text-sm text-white focus:border-white focus:outline-none sm:min-h-[260px] sm:p-4 sm:text-xs"
                       />
                     </div>
-                    <div className="border border-white/25 bg-black/60 p-4">
+                    <div className="border border-white/25 bg-black/60 p-3 sm:p-4">
                       <div className="mb-2 font-mono text-xs font-bold uppercase text-[#38BDF8]">{t('diffDocB', 'Updated / Renewal Terms (Version 2)')}</div>
                       <textarea
                         value={diffDocB}
                         onChange={(e) => setDiffDocB(e.target.value)}
                         placeholder={t('diffPlaceholderB', 'Paste renewal or updated agreement...')}
-                        rows={12}
-                        className="w-full border border-white/20 bg-[#0A0A0A] p-4 font-mono text-xs text-white focus:border-white focus:outline-none"
+                        rows={9}
+                        className="min-h-[200px] w-full border border-white/20 bg-[#0A0A0A] p-3 font-mono text-sm text-white focus:border-white focus:outline-none sm:min-h-[260px] sm:p-4 sm:text-xs"
                       />
                     </div>
                   </div>
@@ -855,7 +862,7 @@ export function App() {
                       type="button"
                       onClick={runDiffComparison}
                       disabled={diffLoading}
-                      className="inline-flex min-h-14 items-center justify-center gap-2 border-2 border-white bg-white px-8 font-display text-sm font-black uppercase tracking-wider text-black transition hover:bg-black hover:text-white disabled:opacity-50"
+                      className="inline-flex min-h-14 w-full items-center justify-center gap-2 border-2 border-white bg-white px-6 font-display text-sm font-black uppercase tracking-wider text-black transition hover:bg-black hover:text-white disabled:opacity-50 sm:w-auto sm:px-8"
                     >
                       {diffLoading ? <LoaderCircle className="animate-spin" size={18} /> : <GitCompare size={18} />}
                       {diffLoading ? t('diffComparingBtn', 'Comparing Versions...') : t('diffCompareBtn', 'Compare Both Versions')}
@@ -904,8 +911,8 @@ export function App() {
         )}
       </main>
       {/* Item 28: Sticky Mobile CTA */}
-      {appMode === 'single' && !isNotFound && text.trim().length >= 120 && !loading && !analysis && (
-        <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-white/20 bg-[#0A0A0A]/95 p-3 backdrop-blur-md sm:hidden">
+      {showStickyMobileCta && (
+        <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-white/20 bg-[#0A0A0A]/95 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur-md sm:hidden">
           <div className="flex items-center justify-between gap-3">
             <div className="font-mono text-[11px] text-[#38BDF8]">
               {wordCount} words ready
@@ -916,7 +923,7 @@ export function App() {
                 trackCta('sticky_mobile_analyze');
                 void analyze();
               }}
-              className="inline-flex items-center gap-2 border-2 border-white bg-white px-5 py-2.5 font-display text-xs font-black uppercase tracking-wider text-black transition active:bg-black active:text-white"
+              className="inline-flex min-h-10 items-center gap-2 border-2 border-white bg-white px-4 py-2 font-display text-xs font-black uppercase tracking-wider text-black transition active:bg-black active:text-white"
             >
               <FileSearch size={16} strokeWidth={3} />
               {t('analyzeBtn', 'Analyze Contract')}
@@ -926,21 +933,23 @@ export function App() {
       )}
 
       {/* Footer Landmark */}
-      <Footer
-        currentMode={appMode}
-        onSelectMode={(mode) => {
-          setIsNotFound(false);
-          setIsLegalView(null);
-          setAppMode(mode);
-          window.history.pushState({}, '', getAppPath(mode === 'single' ? '/' : `/?mode=${mode}`));
-        }}
-        onOpenLegal={(tab) => {
-          setIsNotFound(false);
-          setIsLegalView(tab);
-          window.history.pushState({}, '', getAppPath(`/${tab}`));
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }}
-      />
+      <div className={showStickyMobileCta ? 'pb-16 sm:pb-0' : undefined}>
+        <Footer
+          currentMode={appMode}
+          onSelectMode={(mode) => {
+            setIsNotFound(false);
+            setIsLegalView(null);
+            setAppMode(mode);
+            window.history.pushState({}, '', getAppPath(mode === 'single' ? '/' : `/?mode=${mode}`));
+          }}
+          onOpenLegal={(tab) => {
+            setIsNotFound(false);
+            setIsLegalView(tab);
+            window.history.pushState({}, '', getAppPath(`/${tab}`));
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+        />
+      </div>
 
       {/* Negotiate / Counter-Clause Modal */}
       <NegotiateModal

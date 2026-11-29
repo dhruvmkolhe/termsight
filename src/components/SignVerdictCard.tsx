@@ -110,13 +110,13 @@ export function SignVerdictCard({
       };
 
   return (
-    <div className={`mb-8 border-2 ${verdictConfig.border} bg-[#111111] p-6 sm:p-8`}>
+    <div className={`mb-8 border-2 ${verdictConfig.border} bg-[#111111] p-4 sm:p-8`}>
       {/* Verdict Header */}
       <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
-        <div className="flex items-start gap-4">
+        <div className="flex items-start gap-3 sm:gap-4 min-w-0">
           <div className="shrink-0 p-1 bg-black/40 rounded-sm">{verdictConfig.icon}</div>
-          <div>
-            <div className="flex flex-wrap items-center gap-3">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-3">
               <span className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-zinc-400">
                 {t('verdictTitle', 'Executive Action Verdict')}
               </span>
@@ -124,7 +124,7 @@ export function SignVerdictCard({
                 {verdictConfig.verdict}
               </span>
             </div>
-            <h3 className="mt-1 font-display text-2xl font-black tracking-tight text-white sm:text-3xl">
+            <h3 className="mt-1 font-display text-xl font-black tracking-tight text-white sm:text-3xl">
               {verdictConfig.headline}
             </h3>
             <p className="mt-2 max-w-2xl text-sm font-medium leading-6 text-zinc-300">
@@ -135,7 +135,7 @@ export function SignVerdictCard({
 
         {/* Progress Box */}
         <div className="shrink-0 border border-white/15 bg-black/60 p-4 sm:min-w-[200px]">
-          <div className="flex items-center justify-between text-xs font-mono">
+          <div className="flex items-center justify-between gap-2 text-xs font-mono">
             <span className="text-zinc-400 uppercase">Review Progress</span>
             <span className="font-bold text-white">{completedCount}/{totalCount} Done</span>
           </div>
@@ -151,9 +151,9 @@ export function SignVerdictCard({
 
       {/* Interactive Action Checklist */}
       <div className="mt-7 border-t border-white/15 pt-6">
-        <div className="mb-4 flex items-center justify-between">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <h4 className="flex items-center gap-2 font-display text-sm font-black uppercase tracking-wider text-white">
-            <CheckSquare size={16} className="text-[#38BDF8]" /> Pre-Signing Action Checklist ({checklist.length} items)
+            <CheckSquare size={16} className="shrink-0 text-[#38BDF8]" /> Pre-Signing Action Checklist ({checklist.length} items)
           </h4>
           <div className="flex gap-2 text-[11px] font-mono text-zinc-400">
             <button
@@ -188,11 +188,11 @@ export function SignVerdictCard({
               <div
                 key={item.id}
                 onClick={() => toggleItem(item.id)}
-                className={`flex cursor-pointer items-start justify-between gap-3 border border-white/10 border-l-4 ${riskColor} p-3.5 transition hover:bg-white/[0.04] ${
+                className={`flex cursor-pointer flex-col gap-3 border border-white/10 border-l-4 ${riskColor} p-3.5 transition hover:bg-white/[0.04] sm:flex-row sm:items-start sm:justify-between ${
                   isChecked ? 'opacity-50' : ''
                 }`}
               >
-                <div className="flex items-start gap-3">
+                <div className="flex min-w-0 items-start gap-3">
                   <button
                     type="button"
                     aria-label={isChecked ? 'Mark uncompleted' : 'Mark completed'}
@@ -200,11 +200,11 @@ export function SignVerdictCard({
                   >
                     {isChecked ? <CheckSquare size={18} className="text-[#00C853]" /> : <Square size={18} className="text-zinc-500" />}
                   </button>
-                  <div>
-                    <span className={`text-sm font-bold ${isChecked ? 'line-through text-zinc-400' : 'text-white'}`}>
+                  <div className="min-w-0">
+                    <span className={`break-words text-sm font-bold ${isChecked ? 'line-through text-zinc-400' : 'text-white'}`}>
                       {item.title}
                     </span>
-                    <p className="mt-0.5 text-xs text-zinc-400">{item.action}</p>
+                    <p className="mt-0.5 break-words text-xs text-zinc-400">{item.action}</p>
                   </div>
                 </div>
 
@@ -215,7 +215,7 @@ export function SignVerdictCard({
                       e.stopPropagation();
                       onOpenNegotiate(item.clause!);
                     }}
-                    className="shrink-0 inline-flex items-center gap-1 border border-white/20 bg-white/5 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-white hover:bg-white hover:text-black"
+                    className="self-end shrink-0 inline-flex min-h-8 items-center gap-1 border border-white/20 bg-white/5 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-white hover:bg-white hover:text-black sm:self-start"
                   >
                     <Mail size={11} /> Redline
                   </button>

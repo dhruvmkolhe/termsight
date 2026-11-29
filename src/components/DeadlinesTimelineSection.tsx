@@ -13,13 +13,13 @@ export function DeadlinesTimelineSection({
   if (deadlines.length === 0) return null;
 
   return (
-    <div className="mb-8 border border-white/20 bg-white/[0.03] p-6 sm:p-7">
+    <div className="mb-8 border border-white/20 bg-white/[0.03] p-4 sm:p-7">
       <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-white/10 pb-4">
         <div>
           <div className="flex items-center gap-2 text-xs font-black uppercase tracking-[0.16em] text-[#38BDF8]">
-            <Clock size={16} /> Key Deadlines & Calendar Reminders
+            <Clock size={16} className="shrink-0" /> Key Deadlines & Calendar Reminders
           </div>
-          <h3 className="mt-1 font-display text-xl font-black text-white">
+          <h3 className="mt-1 font-display text-lg font-black text-white sm:text-xl">
             Time-Sensitive Obligations ({deadlines.length} Detected)
           </h3>
         </div>
@@ -42,10 +42,10 @@ export function DeadlinesTimelineSection({
           return (
             <div
               key={item.id}
-              className="flex flex-col justify-between border border-white/15 bg-black/60 p-5 transition hover:border-white/30"
+              className="flex flex-col justify-between border border-white/15 bg-black/60 p-4 transition hover:border-white/30 sm:p-5"
             >
-              <div>
-                <div className="mb-2 flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                   <span className={`border px-2 py-0.5 text-[10px] font-black uppercase tracking-wider ${urgencyBadge}`}>
                     {item.timeframe}
                   </span>
@@ -53,7 +53,7 @@ export function DeadlinesTimelineSection({
                 </div>
                 <h4 className="font-display text-base font-bold text-white">{item.title}</h4>
                 <p className="mt-2 text-xs font-medium leading-5 text-zinc-300">{item.description}</p>
-                <blockquote className="mt-3 border-l-2 border-white/20 pl-2.5 font-mono text-[11px] italic text-zinc-400">
+                <blockquote className="mt-3 break-words border-l-2 border-white/20 pl-2.5 font-mono text-[11px] italic text-zinc-400">
                   “{item.quote.slice(0, 160)}...”
                 </blockquote>
               </div>
@@ -63,14 +63,14 @@ export function DeadlinesTimelineSection({
                   href={gcalUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 border border-white/30 bg-white/5 px-3 py-1.5 text-xs font-black uppercase tracking-wider text-white transition hover:bg-white hover:text-black"
+                  className="inline-flex min-h-9 items-center gap-1.5 border border-white/30 bg-white/5 px-3 py-1.5 text-xs font-black uppercase tracking-wider text-white transition hover:bg-white hover:text-black"
                 >
                   <Calendar size={13} /> Google Calendar
                 </a>
                 <button
                   type="button"
                   onClick={() => downloadIcsCalendar(item, analysis.title)}
-                  className="inline-flex items-center gap-1.5 border border-white/20 bg-black px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-zinc-300 transition hover:bg-white/10 hover:text-white"
+                  className="inline-flex min-h-9 items-center gap-1.5 border border-white/20 bg-black px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-zinc-300 transition hover:bg-white/10 hover:text-white"
                 >
                   <Download size={13} /> Apple / iCal (.ics)
                 </button>

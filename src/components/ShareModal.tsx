@@ -32,15 +32,15 @@ ${analysis.clauses.map((c, i) => `${i + 1}. **${c.title}** [${c.risk_label.toUpp
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
       <div className="fixed inset-0 bg-black/80 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative z-10 w-full max-w-lg border border-white/20 bg-[#0E0E0E] p-6 text-white shadow-2xl sm:p-8">
-        <div className="mb-5 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Share2 size={18} className="text-[#38BDF8]" />
-            <h3 className="font-display text-xl font-black uppercase">Share Audit Summary</h3>
+      <div className="relative z-10 max-h-[90dvh] w-full max-w-lg overflow-y-auto border border-white/20 bg-[#0E0E0E] p-5 text-white shadow-2xl sm:p-8">
+        <div className="mb-5 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2 min-w-0">
+            <Share2 size={18} className="shrink-0 text-[#38BDF8]" />
+            <h3 className="font-display text-lg font-black uppercase sm:text-xl">Share Audit Summary</h3>
           </div>
-          <button type="button" onClick={onClose} className="p-1 text-zinc-400 hover:text-white">
+          <button type="button" onClick={onClose} aria-label="Close modal" className="shrink-0 p-1.5 text-zinc-400 hover:text-white">
             <X size={20} />
           </button>
         </div>

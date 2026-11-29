@@ -10,11 +10,11 @@ interface Props {
 export function Footer({ currentMode, onSelectMode, onOpenLegal }: Props) {
   return (
     <footer className="border-t border-white/15 bg-[#050505] text-zinc-400">
-      <div className="mx-auto max-w-[1240px] px-5 py-12 sm:px-8 lg:px-10">
-        <div className="grid grid-cols-1 gap-10 md:grid-cols-4 lg:gap-12">
+      <div className="mx-auto max-w-[1240px] px-4 py-10 sm:px-8 sm:py-12 lg:px-10">
+        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 sm:gap-10 md:grid-cols-4 lg:gap-12">
           {/* Brand & Mission */}
-          <div className="md:col-span-2 space-y-4">
-            <div className="flex items-center gap-2">
+          <div className="sm:col-span-2 space-y-4">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="font-display text-xl font-black tracking-[-0.04em] text-white">
                 TS<span className="text-[#FF3B3B]">/</span> TermSight
               </span>
@@ -26,7 +26,7 @@ export function Footer({ currentMode, onSelectMode, onOpenLegal }: Props) {
               You clicked accept. We read it for you. TermSight brings plain-language clarity to Terms of Service,
               EULAs, Privacy Policies, and Freelance agreements to spot predatory traps before you sign.
             </p>
-            <div className="flex items-center gap-4 text-xs">
+            <div className="flex flex-wrap items-center gap-4 text-xs">
               <a
                 href="https://github.com/dhruvmkolhe/termsight"
                 target="_blank"
@@ -137,28 +137,6 @@ export function Footer({ currentMode, onSelectMode, onOpenLegal }: Props) {
                 >
                   <Scale size={13} className="text-zinc-400" />
                   <span>Terms &amp; Disclaimer</span>
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/llms.txt"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 hover:text-white transition"
-                >
-                  <span className="font-mono text-[10px] text-zinc-500">LLM</span>
-                  <span>Crawler Guidance (llms.txt)</span>
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/sitemap.xml"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 hover:text-white transition"
-                >
-                  <span className="font-mono text-[10px] text-zinc-500">XML</span>
-                  <span>Sitemap</span>
                 </a>
               </li>
             </ul>

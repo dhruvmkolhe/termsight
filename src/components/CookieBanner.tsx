@@ -30,7 +30,7 @@ export function CookieBanner({ onOpenPrivacy }: Props) {
   return (
     <aside
       aria-label="Privacy and cookies notice"
-      className="fixed bottom-4 left-4 right-4 z-40 mx-auto max-w-2xl border border-white/20 bg-[#0A0A0A]/95 p-4 text-white shadow-2xl backdrop-blur-md sm:bottom-6 sm:left-6 sm:right-auto"
+      className="fixed bottom-3 left-3 right-3 z-50 mx-auto max-w-2xl border border-white/20 bg-[#0A0A0A]/95 p-4 text-white shadow-2xl backdrop-blur-md sm:bottom-6 sm:left-6 sm:right-auto"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-start gap-3">

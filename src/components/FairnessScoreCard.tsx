@@ -5,13 +5,13 @@ export function FairnessScoreCard({ analysis }: { analysis: Analysis }) {
   const meta = computeFairnessScore(analysis);
 
   return (
-    <div className="mb-8 border border-white/20 bg-gradient-to-br from-white/[0.07] to-white/[0.02] p-6 sm:p-8">
+    <div className="mb-8 border border-white/20 bg-gradient-to-br from-white/[0.07] to-white/[0.02] p-4 sm:p-8">
       <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-        <div className="flex items-center gap-5">
-          <div className={`flex h-20 w-20 shrink-0 items-center justify-center border-2 ${meta.border} bg-black font-display text-4xl font-black ${meta.color} shadow-lg sm:h-24 sm:w-24 sm:text-5xl`}>
+        <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-5 min-w-0">
+          <div className={`flex h-16 w-16 shrink-0 items-center justify-center border-2 ${meta.border} bg-black font-display text-3xl font-black ${meta.color} shadow-lg sm:h-24 sm:w-24 sm:text-5xl`}>
             {meta.grade}
           </div>
-          <div>
+          <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2.5">
               <span className="text-xs font-black uppercase tracking-[0.18em] text-zinc-300">Fairness Rating</span>
               <span className={`border px-2.5 py-0.5 text-[11px] font-black uppercase tracking-wider ${meta.badgeBg}`}>

@@ -27,10 +27,10 @@ export function AskContractSection({ analysis }: { analysis: Analysis }) {
   };
 
   return (
-    <div className="mb-8 border border-white/20 bg-white/[0.03] p-6 sm:p-7">
-      <div className="mb-3 flex items-center justify-between">
+    <div className="mb-8 border border-white/20 bg-white/[0.03] p-4 sm:p-7">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-xs font-black uppercase tracking-[0.16em] text-[#38BDF8]">
-          <MessageSquare size={16} /> Ask This Contract (Instant Q&A)
+          <MessageSquare size={16} className="shrink-0" /> Ask This Contract (Instant Q&A)
         </div>
         {activeAnswer && (
           <button
@@ -53,7 +53,7 @@ export function AskContractSection({ analysis }: { analysis: Analysis }) {
             key={q}
             type="button"
             onClick={() => handleAsk(q)}
-            className="border border-white/20 bg-black/40 px-3 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-[#38BDF8] hover:text-white"
+            className="border border-white/20 bg-black/40 px-3 py-1.5 text-left text-xs font-medium text-zinc-300 transition hover:border-[#38BDF8] hover:text-white"
           >
             "{q}"
           </button>
@@ -66,18 +66,18 @@ export function AskContractSection({ analysis }: { analysis: Analysis }) {
           e.preventDefault();
           if (query.trim()) handleAsk(query);
         }}
-        className="flex gap-2"
+        className="flex flex-col gap-2 sm:flex-row"
       >
         <input
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Ask anything (e.g. Can they sue me in court? Do I get a refund? What is the best part?)..."
-          className="flex-1 border border-white/25 bg-black px-4 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:border-white focus:outline-none"
+          className="min-h-11 flex-1 border border-white/25 bg-black px-4 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:border-white focus:outline-none"
         />
         <button
           type="submit"
-          className="border-2 border-white bg-white px-5 text-xs font-black uppercase tracking-wider text-black transition hover:bg-black hover:text-white"
+          className="min-h-11 border-2 border-white bg-white px-5 text-xs font-black uppercase tracking-wider text-black transition hover:bg-black hover:text-white"
         >
           Ask
         </button>
@@ -86,7 +86,7 @@ export function AskContractSection({ analysis }: { analysis: Analysis }) {
       {/* Answer Output */}
       {activeAnswer && (
         <div className="mt-5 border-t border-white/15 pt-4">
-          <div className="mb-2 flex items-center gap-2 font-mono text-xs">
+          <div className="mb-2 flex flex-wrap items-center gap-2 font-mono text-xs">
             <span className="font-bold text-zinc-400">Verdict:</span>
             <span
               className={`px-2 py-0.5 font-black uppercase ${
@@ -107,7 +107,7 @@ export function AskContractSection({ analysis }: { analysis: Analysis }) {
           </div>
           <p className="text-sm font-medium leading-6 text-white sm:text-base">{activeAnswer.answer}</p>
           {activeAnswer.matchedClause && (
-            <blockquote className="mt-3 border-l-2 border-[#38BDF8]/40 pl-3 font-mono text-xs italic text-zinc-400">
+            <blockquote className="mt-3 break-words border-l-2 border-[#38BDF8]/40 pl-3 font-mono text-xs italic text-zinc-400">
               “{activeAnswer.matchedClause.quote}”
             </blockquote>
           )}
