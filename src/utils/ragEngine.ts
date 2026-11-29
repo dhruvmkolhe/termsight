@@ -622,6 +622,15 @@ export function synthesizeRagAnswer(
   };
 }
 
+interface RagServerResponse {
+  answer?: string;
+  riskVerdict?: 'SAFE' | 'CAUTION' | 'HIGH RISK';
+  risk_verdict?: 'SAFE' | 'CAUTION' | 'HIGH RISK';
+  confidenceScore?: number;
+  keyInsights?: string[];
+  actionableAdvice?: string;
+}
+
 /**
  * High-Level RAG Query Execution.
  * Dispatches to backend AI endpoint if available, falling back seamlessly to local hybrid engine.
@@ -644,7 +653,7 @@ export async function executeRagQuery(
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 12000);
 
-    const res = await safeFetchJson('/api/rag-query', {
+    const res = await safeFetchJson<RagServerResponse>('/api/rag-query', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       signal: controller.signal,
